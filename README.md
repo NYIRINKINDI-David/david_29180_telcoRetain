@@ -42,3 +42,18 @@ INVOICE, PAYMENT, CHURN_ALERT, AUDIT_LOG
 
 ## References
 To be added (see docs/research/research_log.md).
+---
+
+## Phase I – Business Process Modeling
+
+**Process:** Monthly Billing, Payment Collection and Churn-Risk Flagging.
+Each billing cycle the system invoices every active subscriber, records payments against invoices, and flags subscribers likely to leave. A nightly job scores churn risk and creates alerts that a Retention Agent follows up. A trigger blocks cancellation while a balance is unpaid, and all changes are written to an audit log.
+
+**Modeling tool used:** diagrams.net (draw.io)
+
+**Published diagram link:** <PASTE LINK HERE>
+
+**Supporting documents:**
+- [Process definition, actors and CRUD table](docs/business_process/business_process_model.md)
+- [One-page explanation](docs/business_process/process_explanation.docx)
+- [Editable diagram source](docs/business_process/telcoretain_bpmn.drawio)
