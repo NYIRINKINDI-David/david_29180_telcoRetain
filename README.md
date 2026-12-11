@@ -57,3 +57,20 @@ Each billing cycle the system invoices every active subscriber, records payments
 - [Process definition, actors and CRUD table](docs/business_process/business_process_model.md)
 - [One-page explanation](docs/business_process/process_explanation.docx)
 - [Editable diagram source](docs/business_process/telcoretain_bpmn.drawio)
+---
+
+## Phase II – Data Sourcing, Normalization and Logical Design
+
+**Dataset:** Telco Customer Churn (IBM sample data, Kaggle), 7,043 records and 21 columns. The raw file is stored unedited in `data/raw/`.
+
+**Design summary:** the wide CSV was normalised step by step (UNF → 1NF → 2NF → 3NF) into 11 tables: 7 derived from the dataset (CUSTOMER, SUBSCRIPTION, CONTRACT_TYPE, PAYMENT_METHOD, SERVICE_PLAN, ADD_ON_SERVICE, and the junction table SUBSCRIPTION_ADD_ON) and 4 generated for the business process (INVOICE, PAYMENT, CHURN_ALERT, AUDIT_LOG).
+
+**Documents:**
+- Dataset card and data-quality report: [data/dataset_card.md](data/dataset_card.md)
+- Raw data: [data/raw/](data/raw/)
+- Entities, normalization steps and field mapping: [docs/design/normalization.md](docs/design/normalization.md)
+- Data dictionary: [docs/design/data_dictionary.md](docs/design/data_dictionary.md)
+- Logical ERD (crow's-foot): [docs/design/erd.png](docs/design/erd.png)
+- Editable ERD source: [docs/design/telcoretain_erd.drawio](docs/design/telcoretain_erd.drawio)
+
+![Logical ERD](docs/design/erd.png)
