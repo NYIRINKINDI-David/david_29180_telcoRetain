@@ -1,0 +1,50 @@
+===== 1. Latest 20 attempts =====
+
+  AUDIT_ID WHEN_DONE                     CHANGED_BY    TABLE_NAME           ACTION     RESULT     DETAILS                                                                                               
+---------- ----------------------------- ------------- -------------------- ---------- ---------- --------------------------------------------------------------------------------                      
+       213 12-DEC-2026 16:28:56          DAVID_ADMIN   INVOICE              UPDATE     ALLOWED    check date SAT 19-DEC-2026                                                                            
+       212 12-DEC-2026 16:28:56          DAVID_ADMIN   PAYMENT              INSERT     ALLOWED    check date SAT 19-DEC-2026                                                                            
+       211 12-DEC-2026 16:28:56          DAVID_ADMIN   INVOICE              UPDATE     ALLOWED    check date SAT 19-DEC-2026                                                                            
+       210 12-DEC-2026 16:28:56          DAVID_ADMIN   PAYMENT              INSERT     ALLOWED    check date SAT 19-DEC-2026                                                                            
+       209 12-DEC-2026 16:28:56          DAVID_ADMIN   INVOICE              UPDATE     ALLOWED    check date SAT 19-DEC-2026                                                                            
+       208 12-DEC-2026 16:28:56          DAVID_ADMIN   PAYMENT              INSERT     ALLOWED    check date SAT 19-DEC-2026                                                                            
+       207 12-DEC-2026 16:28:56          DAVID_ADMIN   INVOICE              UPDATE     ALLOWED    check date SAT 19-DEC-2026                                                                            
+       206 12-DEC-2026 16:28:56          DAVID_ADMIN   PAYMENT              INSERT     ALLOWED    check date SAT 19-DEC-2026                                                                            
+       205 12-DEC-2026 16:28:56          DAVID_ADMIN   INVOICE              UPDATE     ALLOWED    check date SAT 19-DEC-2026                                                                            
+       204 12-DEC-2026 16:28:56          DAVID_ADMIN   PAYMENT              INSERT     ALLOWED    check date SAT 19-DEC-2026                                                                            
+       203 12-DEC-2026 16:28:56          DAVID_ADMIN   INVOICE              UPDATE     ALLOWED    check date SAT 19-DEC-2026                                                                            
+       202 12-DEC-2026 16:28:56          DAVID_ADMIN   PAYMENT              INSERT     ALLOWED    check date SAT 19-DEC-2026                                                                            
+       201 12-DEC-2026 16:28:56          DAVID_ADMIN   INVOICE              UPDATE     ALLOWED    check date SAT 19-DEC-2026                                                                            
+       200 12-DEC-2026 16:28:56          DAVID_ADMIN   PAYMENT              INSERT     ALLOWED    check date SAT 19-DEC-2026                                                                            
+       199 12-DEC-2026 16:28:56          DAVID_ADMIN   INVOICE              UPDATE     ALLOWED    check date SAT 19-DEC-2026                                                                            
+       198 12-DEC-2026 16:28:56          DAVID_ADMIN   PAYMENT              INSERT     ALLOWED    check date SAT 19-DEC-2026                                                                            
+       197 12-DEC-2026 16:28:56          DAVID_ADMIN   INVOICE              UPDATE     ALLOWED    check date SAT 19-DEC-2026                                                                            
+       196 12-DEC-2026 16:28:56          DAVID_ADMIN   PAYMENT              INSERT     ALLOWED    check date SAT 19-DEC-2026                                                                            
+       195 12-DEC-2026 16:28:56          DAVID_ADMIN   INVOICE              UPDATE     ALLOWED    check date SAT 19-DEC-2026                                                                            
+       194 12-DEC-2026 16:28:56          DAVID_ADMIN   PAYMENT              INSERT     ALLOWED    check date SAT 19-DEC-2026                                                                            
+
+20 rows selected.
+
+===== 2. Denied attempts per user per day =====
+
+DAY       CHANGED_BY        DENIED                                                                                                                                                                      
+--------- ------------- ----------                                                                                                                                                                      
+12-DEC-26 DAVID_ADMIN            4                                                                                                                                                                      
+
+1 row selected.
+
+===== 3. Attempts per table, operation and result (statement level) =====
+
+TABLE_NAME           ACTION     RESULT       ATTEMPTS                                                                                                                                                   
+-------------------- ---------- ---------- ----------                                                                                                                                                   
+CUSTOMER             DELETE     ALLOWED             1                                                                                                                                                   
+CUSTOMER             INSERT     ALLOWED             3                                                                                                                                                   
+CUSTOMER             INSERT     DENIED              2                                                                                                                                                   
+INVOICE              UPDATE     ALLOWED           100                                                                                                                                                   
+PAYMENT              DELETE     DENIED              1                                                                                                                                                   
+PAYMENT              INSERT     ALLOWED           101                                                                                                                                                   
+SUBSCRIPTION         UPDATE     ALLOWED             1                                                                                                                                                   
+SUBSCRIPTION         UPDATE     DENIED              1                                                                                                                                                   
+
+8 rows selected.
+

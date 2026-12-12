@@ -1,0 +1,127 @@
+
+RUN_TIME                                                                                                                                                                                                                    
+------------------------------------------                                                                                                                                                                                  
+PDB                                                                                                                                                                                                                         
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+RUN_BY                                                                                                                                                                                                                      
+--------------------------------------------------------------------------------------------------------------------------------                                                                                            
+SAT 12-DEC-2026 15:56:22                                                                                                                                                                                                    
+C_29180_DAVID_TELCORETAIN_DB                                                                                                                                                                                                
+DAVID_ADMIN                                                                                                                                                                                                                 
+                                                                                                                                                                                                                            
+
+1 row selected.
+
+================= TEST A: WEEKDAY (Monday 14-DEC-2026) - INSERT, UPDATE, DELETE must be DENIED =================
+Test date set to MON 14-DEC-2026                                                                                                                                                                                            
+
+PL/SQL procedure successfully completed.
+
+INSERT INTO customer (customer_code, gender, is_senior, has_partner, has_dependents)
+            *
+ERROR at line 1:
+ORA-20100: INSERT on CUSTOMER is not allowed on weekdays (Monday-Friday). Date: MON 14-DEC-2026. Changes are allowed on weekends that are not holidays. 
+ORA-06512: at "DAVID_ADMIN.PKG_DML_RULE", line 70 
+ORA-06512: at "DAVID_ADMIN.TRG_CUSTOMER_DML_RULE", line 5 
+ORA-04088: error during execution of trigger 'DAVID_ADMIN.TRG_CUSTOMER_DML_RULE' 
+
+
+UPDATE subscription SET monthly_charge = monthly_charge + 1
+                                                    *
+ERROR at line 1:
+ORA-20100: UPDATE on SUBSCRIPTION is not allowed on weekdays (Monday-Friday). Date: MON 14-DEC-2026. Changes are allowed on weekends that are not holidays. 
+ORA-06512: at "DAVID_ADMIN.PKG_DML_RULE", line 70 
+ORA-06512: at "DAVID_ADMIN.TRG_SUBSCRIPTION_COMPOUND", line 11 
+ORA-04088: error during execution of trigger 'DAVID_ADMIN.TRG_SUBSCRIPTION_COMPOUND' 
+
+
+DELETE FROM payment WHERE payment_id = (SELECT MIN(payment_id) FROM payment)
+            *
+ERROR at line 1:
+ORA-20100: DELETE on PAYMENT is not allowed on weekdays (Monday-Friday). Date: MON 14-DEC-2026. Changes are allowed on weekends that are not holidays. 
+ORA-06512: at "DAVID_ADMIN.PKG_DML_RULE", line 70 
+ORA-06512: at "DAVID_ADMIN.TRG_PAYMENT_DML_RULE", line 5 
+ORA-04088: error during execution of trigger 'DAVID_ADMIN.TRG_PAYMENT_DML_RULE' 
+
+
+================= TEST B: WEEKEND (Saturday 19-DEC-2026) - INSERT must be ALLOWED =================
+Test date set to SAT 19-DEC-2026                                                                                                                                                                                            
+
+PL/SQL procedure successfully completed.
+
+
+1 row created.
+
+
+CUSTOMER_C                                                                                                                                                                                                                  
+----------                                                                                                                                                                                                                  
+9998-WKEND                                                                                                                                                                                                                  
+
+1 row selected.
+
+
+Rollback complete.
+
+================= TEST C: HOLIDAY on a weekend (Saturday 26-DEC-2026, Boxing Day) - INSERT must be DENIED =================
+Test date set to SAT 26-DEC-2026                                                                                                                                                                                            
+
+PL/SQL procedure successfully completed.
+
+INSERT INTO customer (customer_code, gender, is_senior, has_partner, has_dependents)
+            *
+ERROR at line 1:
+ORA-20100: INSERT on CUSTOMER is not allowed on a public holiday (Boxing Day). Date: SAT 26-DEC-2026. Changes are allowed on weekends that are not holidays. 
+ORA-06512: at "DAVID_ADMIN.PKG_DML_RULE", line 70 
+ORA-06512: at "DAVID_ADMIN.TRG_CUSTOMER_DML_RULE", line 5 
+ORA-04088: error during execution of trigger 'DAVID_ADMIN.TRG_CUSTOMER_DML_RULE' 
+
+
+================= TEST D: the compound trigger writes row details on an allowed UPDATE (Saturday) =================
+Test date set to SAT 19-DEC-2026                                                                                                                                                                                            
+
+PL/SQL procedure successfully completed.
+
+
+3 rows updated.
+
+
+RECORD_I ACTION     RESULT     OLD_VALUES                                    NEW_VALUES                                                                                                                                     
+-------- ---------- ---------- --------------------------------------------- ---------------------------------------------                                                                                                  
+3        UPDATE     ALLOWED    status=ACTIVE; charge=84.15; end_date=        status=ACTIVE; charge=84.15; end_date=                                                                                                         
+2        UPDATE     ALLOWED    status=ACTIVE; charge=80.9; end_date=         status=ACTIVE; charge=80.9; end_date=                                                                                                          
+1        UPDATE     ALLOWED    status=ACTIVE; charge=19.7; end_date=         status=ACTIVE; charge=19.7; end_date=                                                                                                          
+
+3 rows selected.
+
+
+Rollback complete.
+
+Test date cleared: the real date is used again                                                                                                                                                                              
+
+PL/SQL procedure successfully completed.
+
+================= AUDIT LOG: every attempt above, ALLOWED or DENIED, with the user name =================
+
+  AUDIT_ID WHEN_DONE           CHANGED_BY   TABLE_NAME    ACTION     RESULT     DETAILS                                                                                                                                     
+---------- ------------------- ------------ ------------- ---------- ---------- -----------------------------------------------------------------------------------------------                                             
+         1 12-DEC-2026 15:56:2 DAVID_ADMIN  CUSTOMER      INSERT     DENIED     INSERT on CUSTOMER is not allowed on weekdays (Monday-Friday). Date: MON 14-DEC-2026. Changes a                                             
+           2                                                                                                                                                                                                                
+                                                                                                                                                                                                                            
+         2 12-DEC-2026 15:56:2 DAVID_ADMIN  SUBSCRIPTION  UPDATE     DENIED     UPDATE on SUBSCRIPTION is not allowed on weekdays (Monday-Friday). Date: MON 14-DEC-2026. Chang                                             
+           2                                                                                                                                                                                                                
+                                                                                                                                                                                                                            
+         3 12-DEC-2026 15:56:2 DAVID_ADMIN  PAYMENT       DELETE     DENIED     DELETE on PAYMENT is not allowed on weekdays (Monday-Friday). Date: MON 14-DEC-2026. Changes ar                                             
+           2                                                                                                                                                                                                                
+                                                                                                                                                                                                                            
+         4 12-DEC-2026 15:56:2 DAVID_ADMIN  CUSTOMER      INSERT     ALLOWED    check date SAT 19-DEC-2026                                                                                                                  
+           2                                                                                                                                                                                                                
+                                                                                                                                                                                                                            
+         5 12-DEC-2026 15:56:2 DAVID_ADMIN  CUSTOMER      INSERT     DENIED     INSERT on CUSTOMER is not allowed on a public holiday (Boxing Day). Date: SAT 26-DEC-2026. Chan                                             
+           2                                                                                                                                                                                                                
+                                                                                                                                                                                                                            
+         6 12-DEC-2026 15:56:2 DAVID_ADMIN  SUBSCRIPTION  UPDATE     ALLOWED    check date SAT 19-DEC-2026                                                                                                                  
+           2                                                                                                                                                                                                                
+                                                                                                                                                                                                                            
+
+6 rows selected.
+

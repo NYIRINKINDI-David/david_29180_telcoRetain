@@ -1,0 +1,39 @@
+
+RUN_TIME                                   PDB                            RUN_BY                                                                                                                                            
+------------------------------------------ ------------------------------ --------------------------------------------------------------------------------------------------------------------------------                  
+SAT 12-DEC-2026 16:27:39                   C_29180_DAVID_TELCORETAIN_DB   DAVID_ADMIN                                                                                                                                       
+
+1 row selected.
+
+Input typed by the attacker : X' OR '1'='1                                                                                                                                                                                  
+UNSAFE concatenation returns: 0 rows  <-- injection worked: every customer leaked                                                                                                                                           
+SAFE bind variable returns : 0 rows  <-- input treated as text, attack failed                                                                                                                                               
+Normal use, prefix 7590    : 1 row(s)                                                                                                                                                                                       
+
+PL/SQL procedure successfully completed.
+
+===== Injected table name must be rejected (expect ORA-20103) =====
+SELECT pkg_security.count_rows('customer; DROP TABLE payment') FROM dual
+       *
+ERROR at line 1:
+ORA-20103: Rejected: "customer; DROP TABLE payment" is not a valid table name 
+ORA-06512: at "DAVID_ADMIN.PKG_SECURITY", line 31 
+
+
+===== Valid but not whitelisted table (expect ORA-20102) =====
+SELECT pkg_security.count_rows('STG_TELCO_RAW') FROM dual
+       *
+ERROR at line 1:
+ORA-20102: Table STG_TELCO_RAW is not allowed in this report 
+ORA-06512: at "DAVID_ADMIN.PKG_SECURITY", line 33 
+ORA-06512: at "DAVID_ADMIN.PKG_SECURITY", line 24 
+
+
+===== Normal use =====
+
+CUSTOMER_ROWS                                                                                                                                                                                                               
+-------------                                                                                                                                                                                                               
+         7043                                                                                                                                                                                                               
+
+1 row selected.
+

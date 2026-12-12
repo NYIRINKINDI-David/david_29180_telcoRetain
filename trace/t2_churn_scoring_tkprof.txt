@@ -1,0 +1,290 @@
+
+TKPROF: Release 21.0.0.0.0 - Development on Sat Dec 12 16:34:40 2026
+
+Copyright (c) 1982, 2021, Oracle and/or its affiliates.  All rights reserved.
+
+Trace file: C:\app\2BLIX\product\21c\diag\rdbms\xe\xe\trace\xe_ora_5744_TELCO_T2.trc
+Sort options: exeela  fchela  
+********************************************************************************
+count    = number of times OCI procedure was executed
+cpu      = cpu time in seconds executing 
+elapsed  = elapsed time in seconds executing
+disk     = number of physical reads of buffers from disk
+query    = number of buffers gotten for consistent read
+current  = number of buffers gotten in current mode (usually for update)
+rows     = number of rows processed by the fetch or execute call
+********************************************************************************
+
+SELECT pkg_churn.risk_band(score) AS band, COUNT(*) AS customers, SUM(monthly_charge) AS monthly_revenue
+  FROM (SELECT s.monthly_charge, calc_churn_risk(s.subscription_id) AS score
+          FROM subscription s WHERE s.status = 'ACTIVE')
+ GROUP BY pkg_churn.risk_band(score)
+ ORDER BY 1
+
+call     count       cpu    elapsed       disk      query    current        rows
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+Parse        1      0.01       0.01          0          0          1           0
+Execute      1      0.00       0.00          0          0          0           0
+Fetch        2      3.49       3.76          0         60          0           3
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+total        4      3.50       3.78          0         60          1           3
+
+Misses in library cache during parse: 1
+Optimizer mode: ALL_ROWS
+Parsing user id: 109  
+Number of plan statistics captured: 1
+
+Rows (1st) Rows (avg) Rows (max)  Row Source Operation
+---------- ---------- ----------  ---------------------------------------------------
+         3          3          3  SORT GROUP BY (cr=166862 pr=0 pw=0 time=6292182 us starts=1 cost=18 size=87958 card=5174)
+      5174       5174       5174   TABLE ACCESS FULL SUBSCRIPTION (cr=60 pr=0 pw=0 time=8648 us starts=1 cost=17 size=87958 card=5174)
+
+
+Elapsed times include waiting on following events:
+  Event waited on                             Times   Max. Wait  Total Waited
+  ----------------------------------------   Waited  ----------  ------------
+  SQL*Net message to client                       2        0.00          0.00
+  PGA memory operation                            1        0.00          0.00
+  SQL*Net message from client                     2        0.00          0.00
+********************************************************************************
+
+SQL ID: 93wtq8632zyvu Plan Hash: 83950176
+
+SELECT CT.DURATION_MONTHS, S.TENURE_MONTHS, PM.IS_AUTOMATIC, SP.PLAN_NAME, 
+  S.PAPERLESS_BILLING, (SELECT COUNT(*) 
+FROM
+ SUBSCRIPTION_ADD_ON SA JOIN ADD_ON_SERVICE A ON A.ADD_ON_ID = SA.ADD_ON_ID 
+  WHERE SA.SUBSCRIPTION_ID = S.SUBSCRIPTION_ID AND A.ADD_ON_NAME IN 
+  ('TechSupport','OnlineSecurity')) FROM SUBSCRIPTION S JOIN CONTRACT_TYPE CT 
+  ON CT.CONTRACT_TYPE_ID = S.CONTRACT_TYPE_ID JOIN PAYMENT_METHOD PM ON 
+  PM.PAYMENT_METHOD_ID = S.PAYMENT_METHOD_ID LEFT JOIN SERVICE_PLAN SP ON 
+  SP.SERVICE_PLAN_ID = S.SERVICE_PLAN_ID WHERE S.SUBSCRIPTION_ID = :B1 
+
+
+call     count       cpu    elapsed       disk      query    current        rows
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+Parse        1      0.00       0.00          0          0          0           0
+Execute   5174      0.14       0.17          0          0          1           0
+Fetch     5174      1.29       1.37          0      90306          0        5174
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+total    10349      1.44       1.54          0      90306          1        5174
+
+Misses in library cache during parse: 1
+Misses in library cache during execute: 1
+Optimizer mode: ALL_ROWS
+Parsing user id: 109     (recursive depth: 1)
+Number of plan statistics captured: 1
+
+Rows (1st) Rows (avg) Rows (max)  Row Source Operation
+---------- ---------- ----------  ---------------------------------------------------
+         1          1          1  SORT AGGREGATE (cr=9 pr=0 pw=0 time=490 us starts=1)
+         0          0          0   NESTED LOOPS  (cr=9 pr=0 pw=0 time=481 us starts=1 cost=1 size=48 card=2)
+         2          2          2    VIEW  index$_join$_002 (cr=5 pr=0 pw=0 time=284 us starts=1 cost=1 size=34 card=2)
+         2          2          2     HASH JOIN  (cr=5 pr=0 pw=0 time=274 us starts=1)
+         2          2          2      INLIST ITERATOR  (cr=2 pr=0 pw=0 time=81 us starts=1)
+         2          2          2       INDEX UNIQUE SCAN UQ_ADD_ON_SERVICE_NAME (cr=2 pr=0 pw=0 time=74 us starts=2 cost=0 size=34 card=2)(object id 75764)
+         6          6          6      INDEX FAST FULL SCAN PK_ADD_ON_SERVICE (cr=3 pr=0 pw=0 time=52 us starts=1 cost=1 size=34 card=2)(object id 75753)
+         0          0          0    INDEX UNIQUE SCAN PK_SUBSCRIPTION_ADD_ON (cr=4 pr=0 pw=0 time=117 us starts=2 cost=0 size=7 card=1)(object id 75756)
+         1          1          1  NESTED LOOPS  (cr=9 pr=0 pw=0 time=186 us starts=1 cost=5 size=40 card=1)
+         1          1          1   NESTED LOOPS  (cr=7 pr=0 pw=0 time=141 us starts=1 cost=4 size=34 card=1)
+         1          1          1    NESTED LOOPS OUTER (cr=5 pr=0 pw=0 time=92 us starts=1 cost=3 size=29 card=1)
+         1          1          1     TABLE ACCESS BY INDEX ROWID SUBSCRIPTION (cr=3 pr=0 pw=0 time=24 us starts=1 cost=2 size=18 card=1)
+         1          1          1      INDEX UNIQUE SCAN PK_SUBSCRIPTION (cr=2 pr=0 pw=0 time=16 us starts=1 cost=1 size=0 card=1)(object id 75755)
+         1          1          1     TABLE ACCESS BY INDEX ROWID SERVICE_PLAN (cr=2 pr=0 pw=0 time=61 us starts=1 cost=1 size=11 card=1)
+         1          1          1      INDEX UNIQUE SCAN PK_SERVICE_PLAN (cr=1 pr=0 pw=0 time=3 us starts=1 cost=0 size=0 card=1)(object id 75752)
+         1          1          1    TABLE ACCESS BY INDEX ROWID PAYMENT_METHOD (cr=2 pr=0 pw=0 time=48 us starts=1 cost=1 size=5 card=1)
+         1          1          1     INDEX UNIQUE SCAN PK_PAYMENT_METHOD (cr=1 pr=0 pw=0 time=4 us starts=1 cost=0 size=0 card=1)(object id 75751)
+         1          1          1   TABLE ACCESS BY INDEX ROWID CONTRACT_TYPE (cr=2 pr=0 pw=0 time=41 us starts=1 cost=1 size=6 card=1)
+         1          1          1    INDEX UNIQUE SCAN PK_CONTRACT_TYPE (cr=1 pr=0 pw=0 time=4 us starts=1 cost=0 size=0 card=1)(object id 75750)
+
+********************************************************************************
+
+SQL ID: f65g8ckgj63p3 Plan Hash: 3909764661
+
+SELECT NVL(SUM(P.AMOUNT), 0) 
+FROM
+ PAYMENT P JOIN INVOICE I ON I.INVOICE_ID = P.INVOICE_ID WHERE 
+  I.SUBSCRIPTION_ID = :B1 
+
+
+call     count       cpu    elapsed       disk      query    current        rows
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+Parse        1      0.00       0.00          0          0          0           0
+Execute   5174      0.15       0.14          0          0          0           0
+Fetch     5174      0.23       0.22          0      45334          0        5174
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+total    10349      0.39       0.37          0      45334          0        5174
+
+Misses in library cache during parse: 1
+Misses in library cache during execute: 1
+Optimizer mode: ALL_ROWS
+Parsing user id: 109     (recursive depth: 1)
+Number of plan statistics captured: 1
+
+Rows (1st) Rows (avg) Rows (max)  Row Source Operation
+---------- ---------- ----------  ---------------------------------------------------
+         1          1          1  SORT AGGREGATE (cr=9 pr=0 pw=0 time=85 us starts=1)
+         1          1          1   NESTED LOOPS  (cr=9 pr=0 pw=0 time=75 us starts=1 cost=0 size=52 card=1)
+         1          1          1    NESTED LOOPS  (cr=8 pr=0 pw=0 time=58 us starts=1 cost=0 size=52 card=1)
+         2          2          2     TABLE ACCESS BY INDEX ROWID BATCHED INVOICE (cr=4 pr=0 pw=0 time=36 us starts=1 cost=0 size=26 card=1)
+         2          2          2      INDEX RANGE SCAN UQ_INVOICE_SUBSCRIPTION_PERIOD (cr=2 pr=0 pw=0 time=20 us starts=1 cost=0 size=0 card=1)(object id 75767)
+         1          1          1     INDEX RANGE SCAN IDX_PAYMENT_INVOICE_ID (cr=4 pr=0 pw=0 time=16 us starts=2 cost=0 size=0 card=1)(object id 75781)
+         1          1          1    TABLE ACCESS BY INDEX ROWID PAYMENT (cr=1 pr=0 pw=0 time=15 us starts=1 cost=0 size=26 card=1)
+
+********************************************************************************
+
+SQL ID: g1yt6anmw8zqd Plan Hash: 229239045
+
+SELECT NVL(SUM(AMOUNT), 0) 
+FROM
+ INVOICE WHERE SUBSCRIPTION_ID = :B1 
+
+
+call     count       cpu    elapsed       disk      query    current        rows
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+Parse        1      0.00       0.00          0          0          0           0
+Execute   5174      0.12       0.14          0          0          0           0
+Fetch     5174      0.14       0.16          0      20738          0        5174
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+total    10349      0.27       0.30          0      20738          0        5174
+
+Misses in library cache during parse: 1
+Misses in library cache during execute: 1
+Optimizer mode: ALL_ROWS
+Parsing user id: 109     (recursive depth: 1)
+Number of plan statistics captured: 1
+
+Rows (1st) Rows (avg) Rows (max)  Row Source Operation
+---------- ---------- ----------  ---------------------------------------------------
+         1          1          1  SORT AGGREGATE (cr=4 pr=0 pw=0 time=140 us starts=1)
+         2          2          2   TABLE ACCESS BY INDEX ROWID BATCHED INVOICE (cr=4 pr=0 pw=0 time=124 us starts=1 cost=0 size=26 card=1)
+         2          2          2    INDEX RANGE SCAN UQ_INVOICE_SUBSCRIPTION_PERIOD (cr=2 pr=0 pw=0 time=79 us starts=1 cost=0 size=0 card=1)(object id 75767)
+
+********************************************************************************
+
+SQL ID: gqd8f9dmafs3a Plan Hash: 2975488778
+
+SELECT COUNT(*) 
+FROM
+ SUBSCRIPTION WHERE SUBSCRIPTION_ID = :B1 
+
+
+call     count       cpu    elapsed       disk      query    current        rows
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+Parse        1      0.00       0.00          0          0          0           0
+Execute   5174      0.15       0.17          0          0          0           0
+Fetch     5174      0.05       0.06          0      10348          0        5174
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+total    10349      0.20       0.24          0      10348          0        5174
+
+Misses in library cache during parse: 1
+Misses in library cache during execute: 1
+Optimizer mode: ALL_ROWS
+Parsing user id: 109     (recursive depth: 1)
+Number of plan statistics captured: 1
+
+Rows (1st) Rows (avg) Rows (max)  Row Source Operation
+---------- ---------- ----------  ---------------------------------------------------
+         1          1          1  SORT AGGREGATE (cr=2 pr=0 pw=0 time=26 us starts=1)
+         1          1          1   INDEX UNIQUE SCAN PK_SUBSCRIPTION (cr=2 pr=0 pw=0 time=16 us starts=1 cost=1 size=4 card=1)(object id 75755)
+
+********************************************************************************
+
+SQL ID: ggdxxuaamw212 Plan Hash: 0
+
+BEGIN DBMS_SESSION.SESSION_TRACE_DISABLE; END;
+
+
+call     count       cpu    elapsed       disk      query    current        rows
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+Parse        1      0.00       0.00          0          0          0           0
+Execute      1      0.00       0.00          0          0          0           1
+Fetch        0      0.00       0.00          0          0          0           0
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+total        2      0.00       0.00          0          0          0           1
+
+Misses in library cache during parse: 0
+Optimizer mode: ALL_ROWS
+Parsing user id: 109  
+********************************************************************************
+
+SQL ID: 0ykpd92y7ft12 Plan Hash: 0
+
+BEGIN DBMS_SESSION.SESSION_TRACE_ENABLE(waits => TRUE, binds => FALSE); END;
+ 
+call     count       cpu    elapsed       disk      query    current        rows
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+Parse        0      0.00       0.00          0          0          0           0
+Execute      1      0.00       0.00          0          0          0           1
+Fetch        0      0.00       0.00          0          0          0           0
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+total        1      0.00       0.00          0          0          0           1
+
+Misses in library cache during parse: 0
+Optimizer mode: ALL_ROWS
+Parsing user id: 109  
+
+Elapsed times include waiting on following events:
+  Event waited on                             Times   Max. Wait  Total Waited
+  ----------------------------------------   Waited  ----------  ------------
+  SQL*Net message to client                       1        0.00          0.00
+  SQL*Net message from client                     1        0.00          0.00
+
+
+
+********************************************************************************
+
+OVERALL TOTALS FOR ALL NON-RECURSIVE STATEMENTS
+
+call     count       cpu    elapsed       disk      query    current        rows
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+Parse        2      0.01       0.01          0          0          1           0
+Execute      3      0.00       0.00          0          0          0           2
+Fetch        2      3.49       3.76          0         60          0           3
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+total        7      3.50       3.78          0         60          1           5
+
+Misses in library cache during parse: 1
+
+Elapsed times include waiting on following events:
+  Event waited on                             Times   Max. Wait  Total Waited
+  ----------------------------------------   Waited  ----------  ------------
+  SQL*Net message to client                       5        0.00          0.00
+  SQL*Net message from client                     5        0.00          0.00
+  PGA memory operation                            1        0.00          0.00
+
+
+OVERALL TOTALS FOR ALL RECURSIVE STATEMENTS
+
+call     count       cpu    elapsed       disk      query    current        rows
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+Parse       28      0.02       0.01          0          0          0           0
+Execute  20718      0.61       0.69          0          2          4           1
+Fetch    20724      1.73       1.82          0     166790          0       20710
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+total    41470      2.37       2.53          0     166792          4       20711
+
+Misses in library cache during parse: 18
+Misses in library cache during execute: 18
+
+Elapsed times include waiting on following events:
+  Event waited on                             Times   Max. Wait  Total Waited
+  ----------------------------------------   Waited  ----------  ------------
+  PGA memory operation                           89        0.00          0.00
+
+    7  user  SQL statements in session.
+   24  internal SQL statements in session.
+   31  SQL statements in session.
+********************************************************************************
+Trace file: C:\app\2BLIX\product\21c\diag\rdbms\xe\xe\trace\xe_ora_5744_TELCO_T2.trc
+Trace file compatibility: 12.2.0.0
+Sort options: exeela  fchela  
+       1  session in tracefile.
+       7  user  SQL statements in trace file.
+      24  internal SQL statements in trace file.
+      31  SQL statements in trace file.
+      20  unique SQL statements in trace file.
+   62633  lines in trace file.
+       6  elapsed seconds in trace file.
+
+

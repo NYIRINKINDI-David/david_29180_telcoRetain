@@ -1,0 +1,95 @@
+
+RUN_TIME                                                                                                                                                                                                                    
+------------------------------------------                                                                                                                                                                                  
+PDB                                                                                                                                                                                                                         
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+RUN_BY                                                                                                                                                                                                                      
+--------------------------------------------------------------------------------------------------------------------------------                                                                                            
+SAT 12-DEC-2026 16:57:12                                                                                                                                                                                                    
+C_29180_DAVID_TELCORETAIN_DB                                                                                                                                                                                                
+DAVID_ADMIN                                                                                                                                                                                                                 
+                                                                                                                                                                                                                            
+
+1 row selected.
+
+===== As TELCO_VIEWER (reports only) =====
+Connected.
+USER is "TELCO_VIEWER"
+Allowed - read the report view:
+
+CONTRACT_NAME                  SUBSCRIPTIONS ACTIVE_SUBS CANCELLED_SUBS  CHURN_PCT ACTIVE_MONTHLY_REVENUE AVG_TENURE_MONTHS                                                                                                 
+------------------------------ ------------- ----------- -------------- ---------- ---------------------- -----------------                                                                                                 
+Month-to-month                          3875        2220           1655      42.71              136447.05                18                                                                                                 
+One year                                1473        1307            166      11.27               81698.15                42                                                                                                 
+Two year                                1695        1647             48       2.83               98840.55              56.7                                                                                                 
+
+3 rows selected.
+
+Blocked - change data (expect ORA-00942 / ORA-01031):
+INSERT INTO david_admin.customer (customer_code, gender, is_senior, has_partner, has_dependents)
+                        *
+ERROR at line 1:
+ORA-00942: table or view does not exist 
+
+
+Blocked - read a base table (expect ORA-00942):
+SELECT COUNT(*) FROM david_admin.payment
+                                 *
+ERROR at line 1:
+ORA-00942: table or view does not exist 
+
+
+Blocked - run a procedure (expect PLS-00201):
+DECLARE v NUMBER; BEGIN david_admin.record_payment(1, 1, 1, 'X', v); END;
+                        *
+ERROR at line 1:
+ORA-06550: line 1, column 25: 
+PLS-00201: identifier 'DAVID_ADMIN.RECORD_PAYMENT' must be declared 
+ORA-06550: line 1, column 25: 
+PL/SQL: Statement ignored 
+
+
+===== As TELCO_CLERK (employee) =====
+Connected.
+USER is "TELCO_CLERK"
+Allowed - read customers:
+
+ CUSTOMERS                                                                                                                                                                                                                  
+----------                                                                                                                                                                                                                  
+      7043                                                                                                                                                                                                                  
+
+1 row selected.
+
+Blocked - DELETE is not granted (expect ORA-01031):
+DELETE FROM david_admin.customer WHERE customer_code = '7590-VHVEG'
+                        *
+ERROR at line 1:
+ORA-01031: insufficient privileges 
+
+
+Blocked - clerk cannot fake the date to bypass the rule (expect PLS-00201 / ORA-06550):
+BEGIN david_admin.pkg_dml_rule.set_test_date(DATE '2026-12-19'); END;
+
+      *
+ERROR at line 1:
+ORA-06550: line 1, column 7: 
+PLS-00201: identifier 'DAVID_ADMIN.PKG_DML_RULE' must be declared 
+ORA-06550: line 1, column 7: 
+PL/SQL: Statement ignored 
+
+
+Clerk INSERT: on a REAL weekday this is DENIED by the trigger (ORA-20100) and logged with TELCO_CLERK
+on a real weekend it is allowed and rolled back here:
+
+1 row created.
+
+
+Rollback complete.
+
+===== Back to DAVID_ADMIN: the clerk attempt is in the audit log =====
+ERROR:
+ORA-01017: invalid username/password; logon denied 
+
+
+Warning: You are no longer connected to ORACLE.
+SP2-0640: Not connected
