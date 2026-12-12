@@ -129,3 +129,38 @@ ERD: `docs/design/erd.png` (source `telcoretain_erd_final.drawio`) · Data dicti
 **How to run:** connect `sqlplus david_admin/<password>@//localhost:1521/c_29180_david_telcoretain_db` from the repository root and run the scripts in number order; run SQL*Loader after `05_staging_load.sql` (command in that script).
 
 **Evidence:** `screenshots/phase4/` (screenshots, spooled test outputs and the SQL*Loader log).
+
+## Phase V — PL/SQL Development
+
+Business logic on the Phase IV tables. Design answers, naming convention, error-code table and test plan: [`plsql/README.md`](plsql/README.md).
+
+| Type | Objects |
+|---|---|
+| Procedures (4) | `generate_invoice` (IN, OUT), `record_payment` (IN, OUT, SAVEPOINT), `cancel_subscription` (IN, OUT), `apply_loyalty_discount` (IN OUT) |
+| Functions (4) | `get_customer_id` (lookup), `is_valid_customer` (validation), `get_balance` and `calc_churn_risk` (calculation) |
+| Packages (3) | `pkg_billing` (explicit cursor billing loop, private helpers), `pkg_churn` (BULK COLLECT + FORALL churn alerts), `pkg_constants` (business values and named exceptions) |
+| Window functions (5) | RANK, LAG, running SUM, NTILE, RATIO_TO_REPORT — `plsql/analytics/` |
+| Exceptions | Predefined (NO_DATA_FOUND, DUP_VAL_ON_INDEX, VALUE_ERROR) and 10 user-defined (-20001 … -20010) |
+| Transactions | Procedures leave COMMIT to the caller; batch jobs commit at the end; SAVEPOINT per row / per payment |
+
+**Simulated data:** invoices for Nov and Dec 2026 for every active subscription, payments for most November invoices (full, half or none), OVERDUE marking, and churn alerts at score ≥ 70 (`tests/01_setup_billing_data.sql`).
+
+**How to run:** from the repository root as `david_admin`: `@plsql/run_all_phase5.sql`, then `tests/00` → `05`, then `plsql/analytics/12` → `16`.
+
+**Evidence:** test results with expected vs actual and PASS/FAIL in `tests/results/`; screenshots in `screenshots/phase5/`.
+
+## Phase VI — Advanced Programming and Auditing
+
+**Rule:** no INSERT, UPDATE or DELETE on weekdays (Monday–Friday) or on public holidays of the upcoming month. Holidays are stored in `HOLIDAYS` (Rwanda public holidays Dec 2026 – Feb 2027, source gov.rw).
+
+| Part | Objects |
+|---|---|
+| Holiday table and rule | `HOLIDAYS`; package `pkg_dml_rule` – `restriction_reason` / `is_restricted_day` (weekday or holiday check), `check_dml`, admin-only test date |
+| Simple triggers (9) | `trg_<table>_dml_rule` BEFORE INSERT/UPDATE/DELETE on customer, invoice, payment, churn_alert, subscription_add_on and the 4 lookup tables |
+| Compound trigger | `trg_subscription_compound` – one rule check per statement, row details collected per row, one bulk audit insert after the statement |
+| Auditing | `AUDIT_LOG` (user, date/time, table, operation, ALLOWED/DENIED, old/new values); denied attempts saved by an **autonomous transaction** so the rollback of the blocked change does not remove the log row |
+| Access control | roles `telco_clerk_role` (read, insert/update customers, record payments, no DELETE) and `telco_viewer_role` (report views only); users `telco_clerk`, `telco_viewer`; passwords typed at run time, none stored |
+| SQL injection | `pkg_security` – bind variables in dynamic SQL, `DBMS_ASSERT` + whitelist for table names |
+| Performance | SQL Trace + TKPROF of two transactions in `trace/` |
+
+Report with answers, screenshots and feedback: [`docs/phase6_report.pdf`](docs/phase6_report.pdf) · Tests: `tests/phase6_*` (results in `tests/results/`) · Audit queries: `queries/15_audit_log_queries.sql` · Evidence: `screenshots/phase6/`.
