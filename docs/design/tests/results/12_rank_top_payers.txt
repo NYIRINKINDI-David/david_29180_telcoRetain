@@ -1,0 +1,33 @@
+
+RUN_TIME                                                                                                                                                                                                
+-----------------------------                                                                                                                                                                           
+PDB                                                                                                                                                                                                     
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+12-DEC-2026 15:33:27                                                                                                                                                                                    
+C_29180_DAVID_TELCORETAIN_DB                                                                                                                                                                            
+                                                                                                                                                                                                        
+
+1 row selected.
+
+
+CONTRACT_NAME   CUSTOMER_COD MONTHLY_CHARGE TENURE_MONTHS        RNK                                                                                                                                    
+--------------- ------------ -------------- ------------- ----------                                                                                                                                    
+Month-to-month  8016-NCFVO            116.5            55          1                                                                                                                                    
+Month-to-month  9659-QEQSY           115.65            45          2                                                                                                                                    
+Month-to-month  6710-HSJRD            114.1            61          3                                                                                                                                    
+Month-to-month  0771-WLCLA           112.95            16          4                                                                                                                                    
+Month-to-month  9481-IEBZY            112.9            72          5                                                                                                                                    
+One year        5734-EJKXG            118.6            61          1                                                                                                                                    
+One year        4282-MSACW            117.2            68          2                                                                                                                                    
+One year        3680-CTHUH            116.6            60          3                                                                                                                                    
+One year        0186-CAERR            116.3            71          4                                                                                                                                    
+One year        4374-YMUSQ           116.25            34          5                                                                                                                                    
+One year        4868-AADLV           116.25            66          5                                                                                                                                    
+Two year        7569-NMZYQ           118.75            72          1                                                                                                                                    
+Two year        8984-HPEMB           118.65            71          2                                                                                                                                    
+Two year        5989-AXPUC            118.6            68          3                                                                                                                                    
+Two year        9924-JPRMC            118.2            72          4                                                                                                                                    
+Two year        3810-DVDQQ            117.6            72          5                                                                                                                                    
+
+16 rows selected.
+

@@ -1,0 +1,50 @@
+
+RUN_TIME                                                                                                                                                                                                                                                  
+-----------------------------                                                                                                                                                                                                                             
+PDB                                                                                                                                                                                                                                                       
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+RUN_BY                                                                                                                                                                                                                                                    
+--------------------------------------------------------------------------------------------------------------------------------                                                                                                                          
+12-DEC-2026 15:25:44                                                                                                                                                                                                                                      
+C_29180_DAVID_TELCORETAIN_DB                                                                                                                                                                                                                              
+DAVID_ADMIN                                                                                                                                                                                                                                               
+                                                                                                                                                                                                                                                          
+
+1 row selected.
+
+15:25:45 [pkg_billing] NOV-2026: created 5174, skipped 0, failed 0                                                                                                                                                                                        
+NOV-2026 invoices: created 5174, skipped 0, failed 0                                                                                                                                                                                                      
+15:25:46 [pkg_billing] DEC-2026: created 5174, skipped 0, failed 0                                                                                                                                                                                        
+DEC-2026 invoices: created 5174, skipped 0, failed 0                                                                                                                                                                                                      
+Payments recorded: 3888                                                                                                                                                                                                                                   
+15:25:46 [pkg_billing] 2592 invoice(s) marked OVERDUE as of 12-DEC-2026                                                                                                                                                                                   
+Invoices marked OVERDUE: 2592                                                                                                                                                                                                                             
+15:25:48 [pkg_churn] 1137 alert(s) created at threshold 70                                                                                                                                                                                                
+Churn alerts created: 1137                                                                                                                                                                                                                                
+
+PL/SQL procedure successfully completed.
+
+===== Resulting data =====
+
+BILLING_MONTH STATUS       INVOICES     AMOUNT                                                                                                                                                                                                            
+------------- ---------- ---------- ----------                                                                                                                                                                                                            
+NOV-2026      OVERDUE          2592  149712.65                                                                                                                                                                                                            
+NOV-2026      PAID             2582  148442.24                                                                                                                                                                                                            
+DEC-2026      UNPAID           5174  298154.89                                                                                                                                                                                                            
+
+3 rows selected.
+
+
+  PAYMENTS PAID_TOTAL                                                                                                                                                                                                                                     
+---------- ----------                                                                                                                                                                                                                                     
+      3888  186414.44                                                                                                                                                                                                                                     
+
+1 row selected.
+
+
+STATUS         ALERTS  AVG_SCORE                                                                                                                                                                                                                          
+---------- ---------- ----------                                                                                                                                                                                                                          
+OPEN             1137       80.8                                                                                                                                                                                                                          
+
+1 row selected.
+

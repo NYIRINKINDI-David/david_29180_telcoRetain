@@ -1,0 +1,25 @@
+
+RUN_TIME                                                                                                                                                                                                                                                  
+-----------------------------                                                                                                                                                                                                                             
+PDB                                                                                                                                                                                                                                                       
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+RUN_BY                                                                                                                                                                                                                                                    
+--------------------------------------------------------------------------------------------------------------------------------                                                                                                                          
+12-DEC-2026 15:32:15                                                                                                                                                                                                                                      
+C_29180_DAVID_TELCORETAIN_DB                                                                                                                                                                                                                              
+DAVID_ADMIN                                                                                                                                                                                                                                               
+                                                                                                                                                                                                                                                          
+
+1 row selected.
+
+--- T1: "bill and pay" as ONE unit; the payment step fails -> whole unit rolled back ---                                                                                                                                                                  
+step 2 failed: ORA-20002: Overpayment: invoice 10353 only has 19.70 left to pay                                                                                                                                                                           
+T1.1  invoice count unchanged after failed unit            | expected: 10348                | actual: 10348                | PASS                                                                                                                         
+T1.2  payment count unchanged after failed unit            | expected: 3888                 | actual: 3888                 | PASS                                                                                                                         
+--- T2: SAVEPOINT keeps the good step, undoes only the bad one ---                                                                                                                                                                                        
+T2.1  invoice kept (one more than before)                  | expected: 10349                | actual: 10349                | PASS                                                                                                                         
+T2.2  no payment saved                                     | expected: 3888                 | actual: 3888                 | PASS                                                                                                                         
+T3.1  full ROLLBACK -> back to the start                   | expected: 10348                | actual: 10348                | PASS                                                                                                                         
+
+PL/SQL procedure successfully completed.
+

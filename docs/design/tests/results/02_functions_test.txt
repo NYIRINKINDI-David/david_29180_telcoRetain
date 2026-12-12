@@ -1,0 +1,36 @@
+
+RUN_TIME                                                                                                                                                                                                                                                  
+-----------------------------                                                                                                                                                                                                                             
+PDB                                                                                                                                                                                                                                                       
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+RUN_BY                                                                                                                                                                                                                                                    
+--------------------------------------------------------------------------------------------------------------------------------                                                                                                                          
+12-DEC-2026 15:26:58                                                                                                                                                                                                                                      
+C_29180_DAVID_TELCORETAIN_DB                                                                                                                                                                                                                              
+DAVID_ADMIN                                                                                                                                                                                                                                               
+                                                                                                                                                                                                                                                          
+
+1 row selected.
+
+--- get_customer_id (lookup) ---                                                                                                                                                                                                                          
+F1.1  normal: existing code 7590-VHVEG                     | expected: 101                  | actual: 101                  | PASS                                                                                                                         
+F1.2  edge: lower case with spaces                         | expected: 101                  | actual: 101                  | PASS                                                                                                                         
+F1.3  invalid: unknown code                                | expected: ORA-20001            | actual: ORA-20001            | PASS                                                                                                                         
+F1.4  invalid: NULL code                                   | expected: ORA-20001            | actual: ORA-20001            | PASS                                                                                                                         
+--- is_valid_customer (validation) ---                                                                                                                                                                                                                    
+F2.1  normal: active customer                              | expected: Y                    | actual: Y                    | PASS                                                                                                                         
+F2.2  edge: customer exists but CANCELLED                  | expected: N                    | actual: N                    | PASS                                                                                                                         
+F2.3  invalid: wrong format ABC                            | expected: N                    | actual: N                    | PASS                                                                                                                         
+F2.4  invalid: NULL                                        | expected: N                    | actual: N                    | PASS                                                                                                                         
+F2.5  invalid: right format, not in database               | expected: N                    | actual: N                    | PASS                                                                                                                         
+--- get_balance (calculation) ---                                                                                                                                                                                                                         
+F3.1  normal: billed minus paid for 7590-VHVEG             | expected: 44.77                | actual: 44.77                | PASS                                                                                                                         
+F3.2  edge: cancelled subscription, no invoices = 0        | expected: 0                    | actual: 0                    | PASS                                                                                                                         
+F3.3  invalid: unknown subscription                        | expected: ORA-20007            | actual: ORA-20007            | PASS                                                                                                                         
+--- calc_churn_risk (calculation) ---                                                                                                                                                                                                                     
+F4.1  normal: score of 7590-VHVEG (rule by rule)           | expected: 90                   | actual: 90                   | PASS                                                                                                                         
+F4.2  edge: every score between 0 and 100                  | expected: Y                    | actual: Y                    | PASS                                                                                                                         
+F4.3  invalid: unknown subscription                        | expected: ORA-20007            | actual: ORA-20007            | PASS                                                                                                                         
+
+PL/SQL procedure successfully completed.
+
