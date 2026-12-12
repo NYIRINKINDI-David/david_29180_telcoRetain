@@ -1,0 +1,124 @@
+SQL> SELECT TO_CHAR(SYSDATE,'DD-MON-YYYY HH24:MI:SS') AS run_time, SYS_CONTEXT('USERENV','CON_NAME') AS pdb FROM dual;
+
+RUN_TIME             PDB                                                                                                                                                                                
+-------------------- ------------------------------                                                                                                                                                     
+12-DEC-2026 14:00:36 C_29180_DAVID_TELCORETAIN_DB                                                                                                                                                       
+
+1 row selected.
+
+SQL> COL pdb FORMAT A30
+SQL> COL run_time FORMAT A20
+SQL> COL check_name FORMAT A45
+SQL> 
+SQL> PROMPT ===== 1. Row counts: staging vs final tables =====
+===== 1. Row counts: staging vs final tables =====
+SQL> SELECT 'stg_telco_raw'	  AS table_name, COUNT(*) AS row_count, 7043  AS expected FROM stg_telco_raw UNION ALL
+  2  SELECT 'contract_type',	    COUNT(*), 3     FROM contract_type	UNION ALL
+  3  SELECT 'payment_method',	    COUNT(*), 4     FROM payment_method UNION ALL
+  4  SELECT 'service_plan',	    COUNT(*), 2     FROM service_plan	UNION ALL
+  5  SELECT 'add_on_service',	    COUNT(*), 6     FROM add_on_service UNION ALL
+  6  SELECT 'customer', 	    COUNT(*), 7043  FROM customer	UNION ALL
+  7  SELECT 'subscription',	    COUNT(*), 7043  FROM subscription	UNION ALL
+  8  SELECT 'subscription_add_on',  COUNT(*), 14353 FROM subscription_add_on;
+
+TABLE_NAME            ROW_COUNT   EXPECTED                                                                                                                                                              
+-------------------- ---------- ----------                                                                                                                                                              
+stg_telco_raw              7043       7043                                                                                                                                                              
+contract_type                 3          3                                                                                                                                                              
+payment_method                4          4                                                                                                                                                              
+service_plan                  2          2                                                                                                                                                              
+add_on_service                6          6                                                                                                                                                              
+customer                   7043       7043                                                                                                                                                              
+subscription               7043       7043                                                                                                                                                              
+subscription_add_on       14353      14353                                                                                                                                                              
+
+8 rows selected.
+
+SQL> 
+SQL> PROMPT ===== 2. Add-on rows must equal the number of "Y" add-on cells in staging =====
+===== 2. Add-on rows must equal the number of "Y" add-on cells in staging =====
+SQL> SELECT (SELECT COUNT(*) FROM subscription_add_on) AS junction_rows,
+  2  	    (SELECT SUM(DECODE(onlinesecurity,'Y',1,0) + DECODE(onlinebackup,'Y',1,0) + DECODE(deviceprotection,'Y',1,0)
+  3  		   + DECODE(techsupport,'Y',1,0) + DECODE(streamingtv,'Y',1,0) + DECODE(streamingmovies,'Y',1,0))
+  4  	       FROM stg_telco_raw) AS staging_y_cells
+  5    FROM dual;
+
+JUNCTION_ROWS STAGING_Y_CELLS                                                                                                                                                                           
+------------- ---------------                                                                                                                                                                           
+        14353           14353                                                                                                                                                                           
+
+1 row selected.
+
+SQL> 
+SQL> PROMPT ===== 3. Status from Churn: ACTIVE should be 5174, CANCELLED 1869 =====
+===== 3. Status from Churn: ACTIVE should be 5174, CANCELLED 1869 =====
+SQL> SELECT status, COUNT(*) FROM subscription GROUP BY status ORDER BY status;
+
+STATUS       COUNT(*)                                                                                                                                                                                   
+---------- ----------                                                                                                                                                                                   
+ACTIVE           5174                                                                                                                                                                                   
+CANCELLED        1869                                                                                                                                                                                   
+
+2 rows selected.
+
+SQL> 
+SQL> PROMPT ===== 4. Orphan checks (every count must be 0) =====
+===== 4. Orphan checks (every count must be 0) =====
+SQL> SELECT 'subscription without customer' AS check_name, COUNT(*) AS orphans
+  2    FROM subscription s LEFT JOIN customer c ON c.customer_id = s.customer_id WHERE c.customer_id IS NULL
+  3  UNION ALL
+  4  SELECT 'subscription without contract type', COUNT(*)
+  5    FROM subscription s LEFT JOIN contract_type ct ON ct.contract_type_id = s.contract_type_id WHERE ct.contract_type_id IS NULL
+  6  UNION ALL
+  7  SELECT 'subscription without payment method', COUNT(*)
+  8    FROM subscription s LEFT JOIN payment_method pm ON pm.payment_method_id = s.payment_method_id WHERE pm.payment_method_id IS NULL
+  9  UNION ALL
+ 10  SELECT 'subscription with unknown plan', COUNT(*)
+ 11    FROM subscription s LEFT JOIN service_plan sp ON sp.service_plan_id = s.service_plan_id
+ 12   WHERE s.service_plan_id IS NOT NULL AND sp.service_plan_id IS NULL
+ 13  UNION ALL
+ 14  SELECT 'add-on row without subscription', COUNT(*)
+ 15    FROM subscription_add_on sa LEFT JOIN subscription s ON s.subscription_id = sa.subscription_id WHERE s.subscription_id IS NULL
+ 16  UNION ALL
+ 17  SELECT 'customer without subscription', COUNT(*)
+ 18    FROM customer c WHERE NOT EXISTS (SELECT 1 FROM subscription s WHERE s.customer_id = c.customer_id);
+
+CHECK_NAME                                       ORPHANS                                                                                                                                                
+--------------------------------------------- ----------                                                                                                                                                
+subscription without customer                          0                                                                                                                                                
+subscription without contract type                     0                                                                                                                                                
+subscription without payment method                    0                                                                                                                                                
+subscription with unknown plan                         0                                                                                                                                                
+add-on row without subscription                        0                                                                                                                                                
+customer without subscription                          0                                                                                                                                                
+
+6 rows selected.
+
+SQL> 
+SQL> PROMPT ===== 5. Constraints still ENABLED and VALIDATED (expect 0 problems) =====
+===== 5. Constraints still ENABLED and VALIDATED (expect 0 problems) =====
+SQL> SELECT COUNT(*) AS total_constraints,
+  2  	    SUM(CASE WHEN status <> 'ENABLED' OR validated <> 'VALIDATED' THEN 1 ELSE 0 END) AS problems
+  3    FROM user_constraints WHERE table_name NOT LIKE 'BIN$%' AND constraint_type IN ('P','U','R','C');
+
+TOTAL_CONSTRAINTS   PROBLEMS                                                                                                                                                                            
+----------------- ----------                                                                                                                                                                            
+              106          0                                                                                                                                                                            
+
+1 row selected.
+
+SQL> 
+SQL> PROMPT ===== 6. Cleaning results visible in the final tables =====
+===== 6. Cleaning results visible in the final tables =====
+SQL> SELECT SUM(CASE WHEN multiple_lines IS NULL THEN 1 ELSE 0 END)  AS no_phone_rows_682,
+  2  	    SUM(CASE WHEN service_plan_id IS NULL THEN 1 ELSE 0 END) AS no_internet_rows_1526,
+  3  	    SUM(CASE WHEN total_charges = 0 THEN 1 ELSE 0 END)	     AS zero_total_rows_11
+  4    FROM subscription;
+
+NO_PHONE_ROWS_682 NO_INTERNET_ROWS_1526 ZERO_TOTAL_ROWS_11                                                                                                                                              
+----------------- --------------------- ------------------                                                                                                                                              
+              682                  1526                 11                                                                                                                                              
+
+1 row selected.
+
+SQL> SPOOL OFF

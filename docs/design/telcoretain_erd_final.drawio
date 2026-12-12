@@ -1,0 +1,111 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="ERD" id="erd">
+    <mxGraphModel dx="1072" dy="889" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1750" pageHeight="1200" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="t2" parent="1" style="swimlane;fontStyle=1;startSize=30;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="CONTRACT_TYPE" vertex="1">
+          <mxGeometry height="94" width="280" x="40" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="bt2" parent="t2" style="text;html=1;align=left;verticalAlign=top;spacingLeft=6;fontSize=12;" value="PK contract_type_id NUMBER(10)&lt;br&gt;UQ contract_name VARCHAR2(30)&lt;br&gt;CK duration_months NUMBER(3) &amp;gt;0" vertex="1">
+          <mxGeometry height="64" width="280" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="t3" parent="1" style="swimlane;fontStyle=1;startSize=30;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="PAYMENT_METHOD" vertex="1">
+          <mxGeometry height="94" width="280" x="380" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="bt3" parent="t3" style="text;html=1;align=left;verticalAlign=top;spacingLeft=6;fontSize=12;" value="PK payment_method_id NUMBER(10)&lt;br&gt;UQ method_name VARCHAR2(30)&lt;br&gt;CK is_automatic CHAR(1) Y/N DF N" vertex="1">
+          <mxGeometry height="64" width="280" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="t4" parent="1" style="swimlane;fontStyle=1;startSize=30;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="SERVICE_PLAN" vertex="1">
+          <mxGeometry height="76" width="280" x="720" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="bt4" parent="t4" style="text;html=1;align=left;verticalAlign=top;spacingLeft=6;fontSize=12;" value="PK service_plan_id NUMBER(10)&lt;br&gt;UQ plan_name VARCHAR2(30)" vertex="1">
+          <mxGeometry height="46" width="280" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="t5" parent="1" style="swimlane;fontStyle=1;startSize=30;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="ADD_ON_SERVICE" vertex="1">
+          <mxGeometry height="76" width="280" x="1060" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="bt5" parent="t5" style="text;html=1;align=left;verticalAlign=top;spacingLeft=6;fontSize=12;" value="PK add_on_id NUMBER(10)&lt;br&gt;UQ add_on_name VARCHAR2(30)" vertex="1">
+          <mxGeometry height="46" width="280" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="t6" parent="1" style="swimlane;fontStyle=1;startSize=30;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="AUDIT_LOG" vertex="1">
+          <mxGeometry height="202" width="280" x="1400" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="bt6" parent="t6" style="text;html=1;align=left;verticalAlign=top;spacingLeft=6;fontSize=12;" value="PK audit_id NUMBER(10)&lt;br&gt;table_name VARCHAR2(30)&lt;br&gt;record_id VARCHAR2(40) (null)&lt;br&gt;CK action INSERT/UPDATE/DELETE&lt;br&gt;CK result ALLOWED/DENIED&lt;br&gt;old_values / new_values&lt;br&gt;changed_by DF USER&lt;br&gt;changed_at DF SYSTIMESTAMP&lt;br&gt;(no FKs - keeps history)" vertex="1">
+          <mxGeometry height="172" width="280" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="t7" parent="1" style="swimlane;fontStyle=1;startSize=30;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="CUSTOMER" vertex="1">
+          <mxGeometry height="148" width="280" x="40" y="330" as="geometry" />
+        </mxCell>
+        <mxCell id="bt7" parent="t7" style="text;html=1;align=left;verticalAlign=top;spacingLeft=6;fontSize=12;" value="PK customer_id NUMBER(10)&lt;br&gt;UQ CK customer_code VARCHAR2(10)&lt;br&gt;CK gender Male/Female&lt;br&gt;CK is_senior Y/N&lt;br&gt;CK has_partner Y/N&lt;br&gt;CK has_dependents Y/N" vertex="1">
+          <mxGeometry height="118" width="280" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="t8" parent="1" style="swimlane;fontStyle=1;startSize=30;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="SUBSCRIPTION" vertex="1">
+          <mxGeometry height="292" width="280" x="440" y="330" as="geometry" />
+        </mxCell>
+        <mxCell id="bt8" parent="t8" style="text;html=1;align=left;verticalAlign=top;spacingLeft=6;fontSize=12;" value="PK subscription_id NUMBER(10)&lt;br&gt;FK customer_id (NN)&lt;br&gt;FK contract_type_id (NN)&lt;br&gt;FK payment_method_id (NN)&lt;br&gt;FK service_plan_id (null)&lt;br&gt;CK phone_service Y/N&lt;br&gt;CK multiple_lines Y/N (null)&lt;br&gt;CK paperless_billing Y/N&lt;br&gt;CK tenure_months &amp;gt;=0&lt;br&gt;CK monthly_charge &amp;gt;0&lt;br&gt;CK total_charges &amp;gt;=0&lt;br&gt;CK status ACTIVE/CANCELLED&lt;br&gt;start_date&lt;br&gt;CK end_date &amp;gt;= start_date" vertex="1">
+          <mxGeometry height="262" width="280" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="t9" parent="1" style="swimlane;fontStyle=1;startSize=30;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="SUBSCRIPTION_ADD_ON" vertex="1">
+          <mxGeometry height="94" width="280" x="1060" y="330" as="geometry" />
+        </mxCell>
+        <mxCell id="bt9" parent="t9" style="text;html=1;align=left;verticalAlign=top;spacingLeft=6;fontSize=12;" value="PK FK subscription_id&lt;br&gt;PK FK add_on_id&lt;br&gt;(junction table, M:N)" vertex="1">
+          <mxGeometry height="64" width="280" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="t10" parent="1" style="swimlane;fontStyle=1;startSize=30;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="INVOICE" vertex="1">
+          <mxGeometry height="202" width="280" x="40" y="800" as="geometry" />
+        </mxCell>
+        <mxCell id="bt10" parent="t10" style="text;html=1;align=left;verticalAlign=top;spacingLeft=6;fontSize=12;" value="PK invoice_id NUMBER(10)&lt;br&gt;FK UQ subscription_id&lt;br&gt;UQ invoice_number&lt;br&gt;UQ period_start&lt;br&gt;CK period_end &amp;gt;= period_start&lt;br&gt;issue_date DF SYSDATE&lt;br&gt;CK due_date &amp;gt;= issue_date&lt;br&gt;CK amount &amp;gt;0&lt;br&gt;CK status UNPAID/PAID/OVERDUE" vertex="1">
+          <mxGeometry height="172" width="280" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="t11" parent="1" style="swimlane;fontStyle=1;startSize=30;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="PAYMENT" vertex="1">
+          <mxGeometry height="148" width="280" x="440" y="860" as="geometry" />
+        </mxCell>
+        <mxCell id="bt11" parent="t11" style="text;html=1;align=left;verticalAlign=top;spacingLeft=6;fontSize=12;" value="PK payment_id NUMBER(10)&lt;br&gt;FK invoice_id&lt;br&gt;FK payment_method_id&lt;br&gt;CK amount &amp;gt;0&lt;br&gt;payment_date DF SYSDATE&lt;br&gt;UQ reference (null)" vertex="1">
+          <mxGeometry height="118" width="280" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="t12" parent="1" style="swimlane;fontStyle=1;startSize=30;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="CHURN_ALERT" vertex="1">
+          <mxGeometry height="148" width="280" x="1060" y="620" as="geometry" />
+        </mxCell>
+        <mxCell id="bt12" parent="t12" style="text;html=1;align=left;verticalAlign=top;spacingLeft=6;fontSize=12;" value="PK alert_id NUMBER(10)&lt;br&gt;FK subscription_id&lt;br&gt;CK risk_score 0-100&lt;br&gt;alert_date DF SYSDATE&lt;br&gt;CK status OPEN/RETAINED/LOST&lt;br&gt;notes / outcome" vertex="1">
+          <mxGeometry height="118" width="280" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="e13" edge="1" parent="1" source="t8" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=0;startArrow=ERzeroToMany;endArrow=ERmandOne;startFill=0;endFill=0;startSize=12;endSize=12;fontSize=10;labelBackgroundColor=#ffffff;" target="t7" value="fk_subscription_customer&lt;br&gt;NO ACTION">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e14" edge="1" parent="1" source="t8" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=0;startArrow=ERzeroToMany;endArrow=ERmandOne;startFill=0;endFill=0;startSize=12;endSize=12;fontSize=10;labelBackgroundColor=#ffffff;" target="t2" value="fk_subscription_contract_type&lt;br&gt;NO ACTION">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e15" edge="1" parent="1" source="t8" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=0;startArrow=ERzeroToMany;endArrow=ERmandOne;startFill=0;endFill=0;startSize=12;endSize=12;fontSize=10;labelBackgroundColor=#ffffff;" target="t3" value="fk_subscription_payment_method&lt;br&gt;NO ACTION">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e16" edge="1" parent="1" source="t8" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=0;startArrow=ERzeroToMany;endArrow=ERzeroToOne;startFill=0;endFill=0;startSize=12;endSize=12;fontSize=10;labelBackgroundColor=#ffffff;" target="t4" value="fk_subscription_service_plan&lt;br&gt;ON DELETE SET NULL">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e17" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=0;startArrow=ERzeroToMany;endArrow=ERmandOne;startFill=0;endFill=0;startSize=12;endSize=12;fontSize=10;labelBackgroundColor=#ffffff;" target="t8" value="fk_subscription_add_on_subscription&lt;br&gt;ON DELETE CASCADE">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1040" y="390" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e18" edge="1" parent="1" source="t9" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=0;startArrow=ERzeroToMany;endArrow=ERmandOne;startFill=0;endFill=0;startSize=12;endSize=12;fontSize=10;labelBackgroundColor=#ffffff;" target="t5" value="fk_subscription_add_on_add_on_service&lt;br&gt;NO ACTION">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e19" edge="1" parent="1" source="t10" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=0;startArrow=ERzeroToMany;endArrow=ERmandOne;startFill=0;endFill=0;startSize=12;endSize=12;fontSize=10;labelBackgroundColor=#ffffff;" target="t8" value="fk_invoice_subscription&lt;br&gt;NO ACTION">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e20" edge="1" parent="1" source="t11" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=0;startArrow=ERzeroToMany;endArrow=ERmandOne;startFill=0;endFill=0;startSize=12;endSize=12;fontSize=10;labelBackgroundColor=#ffffff;" target="t10" value="fk_payment_invoice&lt;br&gt;NO ACTION">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e21" edge="1" parent="1" source="t11" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=0;startArrow=ERzeroToMany;endArrow=ERmandOne;startFill=0;endFill=0;startSize=12;endSize=12;fontSize=10;labelBackgroundColor=#ffffff;" target="t3" value="fk_payment_payment_method&lt;br&gt;NO ACTION">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e22" edge="1" parent="1" source="t12" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=0;startArrow=ERzeroToMany;endArrow=ERmandOne;startFill=0;endFill=0;startSize=12;endSize=12;fontSize=10;labelBackgroundColor=#ffffff;" target="t8" value="fk_churn_alert_subscription&lt;br&gt;ON DELETE CASCADE">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="title" parent="1" style="text;html=1;fontSize=16;fontStyle=1;" value="TelcoRetain - Final ERD (crow&#39;s foot) | David Nyirinkindi 29180, Group C | PDB c_29180_david_telcoretain_db" vertex="1">
+          <mxGeometry height="30" width="1000" x="40" y="1100" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

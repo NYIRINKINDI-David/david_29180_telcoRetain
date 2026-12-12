@@ -1,0 +1,67 @@
+SQL> SELECT TO_CHAR(SYSDATE,'DD-MON-YYYY HH24:MI:SS') AS run_time, SYS_CONTEXT('USERENV','CON_NAME') AS pdb FROM dual;
+
+RUN_TIME             PDB                                                                                                                                                                                
+-------------------- ------------------------------                                                                                                                                                     
+12-DEC-2026 14:05:09 C_29180_DAVID_TELCORETAIN_DB                                                                                                                                                       
+
+1 row selected.
+
+SQL> COL customer_code FORMAT A12
+SQL> COL contract_name FORMAT A15
+SQL> 
+SQL> PROMPT ===== Q6: active customers paying more than the overall average monthly charge (count) =====
+===== Q6: active customers paying more than the overall average monthly charge (count) =====
+SQL> SELECT COUNT(*) AS above_average_active
+  2    FROM subscription
+  3   WHERE status = 'ACTIVE'
+  4  	AND monthly_charge > (SELECT AVG(monthly_charge) FROM subscription);
+
+ABOVE_AVERAGE_ACTIVE                                                                                                                                                                                    
+--------------------                                                                                                                                                                                    
+                2568                                                                                                                                                                                    
+
+1 row selected.
+
+SQL> 
+SQL> PROMPT ===== Q7: month-to-month customers with NO add-ons at all (NOT EXISTS), first 10 =====
+===== Q7: month-to-month customers with NO add-ons at all (NOT EXISTS), first 10 =====
+SQL> SELECT c.customer_code, s.tenure_months, s.monthly_charge, s.status
+  2    FROM subscription s JOIN customer c ON c.customer_id = s.customer_id
+  3   WHERE s.contract_type_id IN (SELECT contract_type_id FROM contract_type WHERE contract_name = 'Month-to-month')
+  4  	AND NOT EXISTS (SELECT 1 FROM subscription_add_on sa WHERE sa.subscription_id = s.subscription_id)
+  5   ORDER BY s.monthly_charge DESC
+  6   FETCH FIRST 10 ROWS ONLY;
+
+CUSTOMER_COD TENURE_MONTHS MONTHLY_CHARGE STATUS                                                                                                                                                        
+------------ ------------- -------------- ----------                                                                                                                                                    
+5419-JKZNQ              30           77.9 ACTIVE                                                                                                                                                        
+2609-IAICY               1          77.15 CANCELLED                                                                                                                                                     
+8258-GSTJK               3             77 CANCELLED                                                                                                                                                     
+5835-BEQEU               3          76.95 CANCELLED                                                                                                                                                     
+1219-NNDDO               9          76.85 ACTIVE                                                                                                                                                        
+1689-YQBYY              12           76.6 ACTIVE                                                                                                                                                        
+4846-WHAFZ              37           76.5 CANCELLED                                                                                                                                                     
+0637-KVDLV               2           76.5 CANCELLED                                                                                                                                                     
+7625-XCQRH              11           76.5 CANCELLED                                                                                                                                                     
+9248-OJYKK               1          76.45 CANCELLED                                                                                                                                                     
+
+10 rows selected.
+
+SQL> 
+SQL> PROMPT ===== Q8: subscriptions charged more than the average of their own contract type (correlated) =====
+===== Q8: subscriptions charged more than the average of their own contract type (correlated) =====
+SQL> SELECT ct.contract_name, COUNT(*) AS above_own_contract_avg
+  2    FROM subscription s JOIN contract_type ct ON ct.contract_type_id = s.contract_type_id
+  3   WHERE s.monthly_charge > (SELECT AVG(s2.monthly_charge) FROM subscription s2
+  4  				 WHERE s2.contract_type_id = s.contract_type_id)
+  5   GROUP BY ct.contract_name;
+
+CONTRACT_NAME   ABOVE_OWN_CONTRACT_AVG                                                                                                                                                                  
+--------------- ----------------------                                                                                                                                                                  
+Month-to-month                    2262                                                                                                                                                                  
+One year                           775                                                                                                                                                                  
+Two year                           884                                                                                                                                                                  
+
+3 rows selected.
+
+SQL> SPOOL OFF

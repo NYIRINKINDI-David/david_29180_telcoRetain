@@ -1,0 +1,153 @@
+SQL> SELECT TO_CHAR(SYSDATE,'DD-MON-YYYY HH24:MI:SS') AS run_time, SYS_CONTEXT('USERENV','CON_NAME') AS pdb FROM dual;
+
+RUN_TIME             PDB                                                                                                                                                                                
+-------------------- ------------------------------                                                                                                                                                     
+12-DEC-2026 13:54:33 C_29180_DAVID_TELCORETAIN_DB                                                                                                                                                       
+
+1 row selected.
+
+SQL> COL pdb FORMAT A30
+SQL> COL run_time FORMAT A20
+SQL> COL plan_name FORMAT A15
+SQL> 
+SQL> PROMPT ===== Setup: one test customer + subscription + 2 add-ons + 1 churn alert + a test plan =====
+===== Setup: one test customer + subscription + 2 add-ons + 1 churn alert + a test plan =====
+SQL> INSERT INTO service_plan (plan_name) VALUES ('Test plan 5G');
+
+1 row created.
+
+SQL> INSERT INTO customer (customer_code, gender, is_senior, has_partner, has_dependents)
+  2  VALUES ('9999-TESTX', 'Male', 'N', 'N', 'N');
+
+1 row created.
+
+SQL> INSERT INTO subscription (customer_id, contract_type_id, payment_method_id, service_plan_id,
+  2  	    phone_service, paperless_billing, tenure_months, monthly_charge, status, start_date)
+  3  SELECT c.customer_id, (SELECT MIN(contract_type_id) FROM contract_type),
+  4  	    (SELECT MIN(payment_method_id) FROM payment_method), sp.service_plan_id,
+  5  	    'Y', 'Y', 3, 45, 'ACTIVE', ADD_MONTHS(TRUNC(SYSDATE), -3)
+  6    FROM customer c, service_plan sp
+  7   WHERE c.customer_code = '9999-TESTX' AND sp.plan_name = 'Test plan 5G';
+
+1 row created.
+
+SQL> INSERT INTO subscription_add_on (subscription_id, add_on_id)
+  2  SELECT s.subscription_id, a.add_on_id
+  3    FROM subscription s JOIN customer c ON c.customer_id = s.customer_id, add_on_service a
+  4   WHERE c.customer_code = '9999-TESTX' AND a.add_on_name IN ('TechSupport','StreamingTV');
+
+2 rows created.
+
+SQL> INSERT INTO churn_alert (subscription_id, risk_score)
+  2  SELECT s.subscription_id, 80 FROM subscription s JOIN customer c ON c.customer_id = s.customer_id
+  3   WHERE c.customer_code = '9999-TESTX';
+
+1 row created.
+
+SQL> SAVEPOINT test_rows_ready;
+
+Savepoint created.
+
+SQL> 
+SQL> PROMPT ===== RULE 1 - ON DELETE SET NULL: delete the test plan =====
+===== RULE 1 - ON DELETE SET NULL: delete the test plan =====
+SQL> PROMPT Before:
+Before:
+SQL> SELECT s.subscription_id, s.service_plan_id FROM subscription s JOIN customer c ON c.customer_id = s.customer_id WHERE c.customer_code = '9999-TESTX';
+
+SUBSCRIPTION_ID SERVICE_PLAN_ID                                                                                                                                                                         
+--------------- ---------------                                                                                                                                                                         
+           7047               3                                                                                                                                                                         
+
+1 row selected.
+
+SQL> DELETE FROM service_plan WHERE plan_name = 'Test plan 5G';
+
+1 row deleted.
+
+SQL> PROMPT After (service_plan_id is now NULL, the subscription still exists):
+After (service_plan_id is now NULL, the subscription still exists):
+SQL> SELECT s.subscription_id, s.service_plan_id FROM subscription s JOIN customer c ON c.customer_id = s.customer_id WHERE c.customer_code = '9999-TESTX';
+
+SUBSCRIPTION_ID SERVICE_PLAN_ID                                                                                                                                                                         
+--------------- ---------------                                                                                                                                                                         
+           7047                                                                                                                                                                                         
+
+1 row selected.
+
+SQL> 
+SQL> PROMPT ===== RULE 2 - ON DELETE CASCADE: delete the test subscription =====
+===== RULE 2 - ON DELETE CASCADE: delete the test subscription =====
+SQL> PROMPT Before (child rows):
+Before (child rows):
+SQL> SELECT (SELECT COUNT(*) FROM subscription_add_on sa WHERE sa.subscription_id = s.subscription_id) AS add_on_rows,
+  2  	    (SELECT COUNT(*) FROM churn_alert ca WHERE ca.subscription_id = s.subscription_id)	       AS alert_rows
+  3    FROM subscription s JOIN customer c ON c.customer_id = s.customer_id WHERE c.customer_code = '9999-TESTX';
+
+ADD_ON_ROWS ALERT_ROWS                                                                                                                                                                                  
+----------- ----------                                                                                                                                                                                  
+          2          1                                                                                                                                                                                  
+
+1 row selected.
+
+SQL> VARIABLE v_sub NUMBER
+SQL> BEGIN
+  2    SELECT s.subscription_id INTO :v_sub FROM subscription s JOIN customer c ON c.customer_id = s.customer_id
+  3  	WHERE c.customer_code = '9999-TESTX';
+  4  END;
+  5  /
+
+PL/SQL procedure successfully completed.
+
+SQL> DELETE FROM subscription WHERE subscription_id = :v_sub;
+
+1 row deleted.
+
+SQL> PROMPT After (add-on rows and alert rows were deleted automatically):
+After (add-on rows and alert rows were deleted automatically):
+SQL> SELECT (SELECT COUNT(*) FROM subscription_add_on WHERE subscription_id = :v_sub) AS add_on_rows,
+  2  	    (SELECT COUNT(*) FROM churn_alert WHERE subscription_id = :v_sub)	      AS alert_rows
+  3    FROM dual;
+
+ADD_ON_ROWS ALERT_ROWS                                                                                                                                                                                  
+----------- ----------                                                                                                                                                                                  
+          0          0                                                                                                                                                                                  
+
+1 row selected.
+
+SQL> 
+SQL> PROMPT ===== RULE 3 - NO ACTION: delete a contract type still used by subscriptions (expect ORA-02292) =====
+===== RULE 3 - NO ACTION: delete a contract type still used by subscriptions (expect ORA-02292) =====
+SQL> DELETE FROM contract_type WHERE contract_name = 'Month-to-month';
+DELETE FROM contract_type WHERE contract_name = 'Month-to-month'
+*
+ERROR at line 1:
+ORA-02292: integrity constraint (DAVID_ADMIN.FK_SUBSCRIPTION_CONTRACT_TYPE) violated - child record found 
+
+
+SQL> 
+SQL> PROMPT ===== RULE 3b - NO ACTION: delete a real customer who has a subscription (expect ORA-02292) =====
+===== RULE 3b - NO ACTION: delete a real customer who has a subscription (expect ORA-02292) =====
+SQL> DELETE FROM customer WHERE customer_code = '7590-VHVEG';
+DELETE FROM customer WHERE customer_code = '7590-VHVEG'
+*
+ERROR at line 1:
+ORA-02292: integrity constraint (DAVID_ADMIN.FK_SUBSCRIPTION_CUSTOMER) violated - child record found 
+
+
+SQL> 
+SQL> PROMPT ===== Undo all test changes =====
+===== Undo all test changes =====
+SQL> ROLLBACK;
+
+Rollback complete.
+
+SQL> SELECT COUNT(*) AS test_rows_left FROM customer WHERE customer_code = '9999-TESTX';
+
+TEST_ROWS_LEFT                                                                                                                                                                                          
+--------------                                                                                                                                                                                          
+             0                                                                                                                                                                                          
+
+1 row selected.
+
+SQL> SPOOL OFF

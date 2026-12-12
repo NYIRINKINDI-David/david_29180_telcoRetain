@@ -1,0 +1,140 @@
+SQL> SELECT TO_CHAR(SYSDATE,'DD-MON-YYYY HH24:MI:SS') AS run_time, SYS_CONTEXT('USERENV','CON_NAME') AS pdb FROM dual;
+
+RUN_TIME             PDB                                                                                                                                                                                
+-------------------- ------------------------------                                                                                                                                                     
+12-DEC-2026 14:05:13 C_29180_DAVID_TELCORETAIN_DB                                                                                                                                                       
+
+1 row selected.
+
+SQL> COL customer_code FORMAT A12
+SQL> COL contract_name FORMAT A15
+SQL> COL payment_method FORMAT A18
+SQL> COL internet_plan FORMAT A12
+SQL> COL plan_table_output FORMAT A120
+SQL> 
+SQL> PROMPT ===== VIEW 1 - vw_subscription_details (reporting, READ ONLY), first 10 rows =====
+===== VIEW 1 - vw_subscription_details (reporting, READ ONLY), first 10 rows =====
+SQL> SELECT subscription_id, customer_code, contract_name, payment_method, internet_plan,
+  2  	    tenure_months, monthly_charge, status, add_on_count
+  3    FROM vw_subscription_details ORDER BY subscription_id FETCH FIRST 10 ROWS ONLY;
+
+SUBSCRIPTION_ID CUSTOMER_COD CONTRACT_NAME   PAYMENT_METHOD     INTERNET_PLA TENURE_MONTHS MONTHLY_CHARGE STATUS     ADD_ON_COUNT                                                                       
+--------------- ------------ --------------- ------------------ ------------ ------------- -------------- ---------- ------------                                                                       
+              1 3077-RSNTJ   Month-to-month  Mailed check       No internet              6           19.7 ACTIVE                0                                                                       
+              2 6551-GNYDG   Month-to-month  Bank transfer      Fiber optic             14           80.9 ACTIVE                1                                                                       
+              3 9167-APMXZ   Month-to-month  Bank transfer      Fiber optic             22          84.15 ACTIVE                1                                                                       
+              4 2749-CTKAJ   One year        Mailed check       No internet             22          20.15 ACTIVE                0                                                                       
+              5 6371-NZYEG   Two year        Mailed check       DSL                     16          64.25 ACTIVE                3                                                                       
+              6 7554-NEWDD   Two year        Bank transfer      No internet             10           25.7 ACTIVE                0                                                                       
+              7 8992-VONJD   Month-to-month  Electronic check   DSL                     13             56 ACTIVE                2                                                                       
+              8 0867-MKZVY   Month-to-month  Electronic check   Fiber optic             20           82.4 CANCELLED             1                                                                       
+              9 4482-EWFMI   Month-to-month  Electronic check   Fiber optic              2           69.7 ACTIVE                0                                                                       
+             10 4648-YPBTM   Two year        Bank transfer      DSL                     53           73.9 ACTIVE                4                                                                       
+
+10 rows selected.
+
+SQL> PROMPT Try to delete through the read-only view (expect ORA-42399):
+Try to delete through the read-only view (expect ORA-42399):
+SQL> DELETE FROM vw_subscription_details WHERE subscription_id = 1;
+DELETE FROM vw_subscription_details WHERE subscription_id = 1
+            *
+ERROR at line 1:
+ORA-42399: cannot perform a DML operation on a read-only view 
+
+
+SQL> 
+SQL> PROMPT ===== VIEW 2 - vw_revenue_by_contract (GROUP BY summary) =====
+===== VIEW 2 - vw_revenue_by_contract (GROUP BY summary) =====
+SQL> SELECT * FROM vw_revenue_by_contract ORDER BY churn_pct DESC;
+
+CONTRACT_NAME   SUBSCRIPTIONS ACTIVE_SUBS CANCELLED_SUBS  CHURN_PCT ACTIVE_MONTHLY_REVENUE AVG_TENURE_MONTHS                                                                                            
+--------------- ------------- ----------- -------------- ---------- ---------------------- -----------------                                                                                            
+Month-to-month           3875        2220           1655      42.71              136447.05                18                                                                                            
+One year                 1473        1307            166      11.27               81698.15                42                                                                                            
+Two year                 1695        1647             48       2.83               98840.55              56.7                                                                                            
+
+3 rows selected.
+
+SQL> 
+SQL> PROMPT ===== VIEW 3 - vw_active_subscriptions (WITH CHECK OPTION) =====
+===== VIEW 3 - vw_active_subscriptions (WITH CHECK OPTION) =====
+SQL> SELECT COUNT(*) AS active_rows FROM vw_active_subscriptions;
+
+ACTIVE_ROWS                                                                                                                                                                                             
+-----------                                                                                                                                                                                             
+       5174                                                                                                                                                                                             
+
+1 row selected.
+
+SQL> PROMPT Try to cancel a subscription through the view (expect ORA-01402 view WITH CHECK OPTION violation):
+Try to cancel a subscription through the view (expect ORA-01402 view WITH CHECK OPTION violation):
+SQL> UPDATE vw_active_subscriptions SET status = 'CANCELLED', end_date = start_date
+  2   WHERE subscription_id = (SELECT MIN(subscription_id) FROM vw_active_subscriptions);
+UPDATE vw_active_subscriptions SET status = 'CANCELLED', end_date = start_date
+                                                    *
+ERROR at line 1:
+ORA-01402: view WITH CHECK OPTION where-clause violation 
+
+
+SQL> ROLLBACK;
+
+Rollback complete.
+
+SQL> 
+SQL> PROMPT ===== EXECUTION PLAN - BEFORE the function-based index (expect TABLE ACCESS FULL) =====
+===== EXECUTION PLAN - BEFORE the function-based index (expect TABLE ACCESS FULL) =====
+SQL> DROP INDEX idx_customer_code_upper;
+
+Index dropped.
+
+SQL> EXPLAIN PLAN FOR SELECT * FROM customer WHERE UPPER(customer_code) = '7590-VHVEG';
+
+Explained.
+
+SQL> SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY(NULL, NULL, 'BASIC ROWS COST'));
+
+PLAN_TABLE_OUTPUT                                                                                                                                                                                       
+------------------------------------------------------------------------------------------------------------------------                                                                                
+Plan hash value: 2844954298                                                                                                                                                                             
+                                                                                                                                                                                                        
+-----------------------------------------------------------                                                                                                                                             
+| Id  | Operation         | Name     | Rows  | Cost (%CPU)|                                                                                                                                             
+-----------------------------------------------------------                                                                                                                                             
+|   0 | SELECT STATEMENT  |          |    70 |    11   (0)|                                                                                                                                             
+|   1 |  TABLE ACCESS FULL| CUSTOMER |    70 |    11   (0)|                                                                                                                                             
+-----------------------------------------------------------                                                                                                                                             
+
+8 rows selected.
+
+SQL> 
+SQL> PROMPT ===== EXECUTION PLAN - AFTER the function-based index (expect INDEX RANGE SCAN) =====
+===== EXECUTION PLAN - AFTER the function-based index (expect INDEX RANGE SCAN) =====
+SQL> CREATE INDEX idx_customer_code_upper ON customer (UPPER(customer_code)) TABLESPACE telcoretain_idx;
+
+Index created.
+
+SQL> EXEC DBMS_STATS.GATHER_TABLE_STATS(USER, 'CUSTOMER', cascade => TRUE);
+
+PL/SQL procedure successfully completed.
+
+SQL> EXPLAIN PLAN FOR SELECT * FROM customer WHERE UPPER(customer_code) = '7590-VHVEG';
+
+Explained.
+
+SQL> SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY(NULL, NULL, 'BASIC ROWS COST'));
+
+PLAN_TABLE_OUTPUT                                                                                                                                                                                       
+------------------------------------------------------------------------------------------------------------------------                                                                                
+Plan hash value: 1911105770                                                                                                                                                                             
+                                                                                                                                                                                                        
+--------------------------------------------------------------------------------------------                                                                                                            
+| Id  | Operation                           | Name                    | Rows  | Cost (%CPU)|                                                                                                            
+--------------------------------------------------------------------------------------------                                                                                                            
+|   0 | SELECT STATEMENT                    |                         |     1 |     2   (0)|                                                                                                            
+|   1 |  TABLE ACCESS BY INDEX ROWID BATCHED| CUSTOMER                |     1 |     2   (0)|                                                                                                            
+|   2 |   INDEX RANGE SCAN                  | IDX_CUSTOMER_CODE_UPPER |     1 |     1   (0)|                                                                                                            
+--------------------------------------------------------------------------------------------                                                                                                            
+
+9 rows selected.
+
+SQL> SPOOL OFF

@@ -1,0 +1,63 @@
+SQL> SELECT TO_CHAR(SYSDATE,'DD-MON-YYYY HH24:MI:SS') AS run_time, SYS_CONTEXT('USERENV','CON_NAME') AS pdb FROM dual;
+
+RUN_TIME             PDB                                                                                                                                                                                
+-------------------- ------------------------------                                                                                                                                                     
+12-DEC-2026 14:05:08 C_29180_DAVID_TELCORETAIN_DB                                                                                                                                                       
+
+1 row selected.
+
+SQL> COL method_name FORMAT A18
+SQL> COL add_on_name FORMAT A18
+SQL> COL plan FORMAT A12
+SQL> 
+SQL> PROMPT ===== Q3: churn rate per payment method =====
+===== Q3: churn rate per payment method =====
+SQL> SELECT pm.method_name, COUNT(*) AS subs,
+  2  	    SUM(CASE WHEN s.status = 'CANCELLED' THEN 1 ELSE 0 END) AS cancelled,
+  3  	    ROUND(100 * AVG(CASE WHEN s.status = 'CANCELLED' THEN 1 ELSE 0 END), 2) AS churn_pct
+  4    FROM subscription s JOIN payment_method pm ON pm.payment_method_id = s.payment_method_id
+  5   GROUP BY pm.method_name
+  6   ORDER BY churn_pct DESC;
+
+METHOD_NAME              SUBS  CANCELLED  CHURN_PCT                                                                                                                                                     
+------------------ ---------- ---------- ----------                                                                                                                                                     
+Electronic check         2365       1071      45.29                                                                                                                                                     
+Mailed check             1612        308      19.11                                                                                                                                                     
+Bank transfer            1544        258      16.71                                                                                                                                                     
+Credit card              1522        232      15.24                                                                                                                                                     
+
+4 rows selected.
+
+SQL> 
+SQL> PROMPT ===== Q4: how many subscribers take each add-on =====
+===== Q4: how many subscribers take each add-on =====
+SQL> SELECT a.add_on_name, COUNT(*) AS subscribers
+  2    FROM subscription_add_on sa JOIN add_on_service a ON a.add_on_id = sa.add_on_id
+  3   GROUP BY a.add_on_name ORDER BY subscribers DESC;
+
+ADD_ON_NAME        SUBSCRIBERS                                                                                                                                                                          
+------------------ -----------                                                                                                                                                                          
+StreamingMovies           2732                                                                                                                                                                          
+StreamingTV               2707                                                                                                                                                                          
+OnlineBackup              2429                                                                                                                                                                          
+DeviceProtection          2422                                                                                                                                                                          
+TechSupport               2044                                                                                                                                                                          
+OnlineSecurity            2019                                                                                                                                                                          
+
+6 rows selected.
+
+SQL> 
+SQL> PROMPT ===== Q5: internet plans with average monthly charge above 60 (HAVING) =====
+===== Q5: internet plans with average monthly charge above 60 (HAVING) =====
+SQL> SELECT NVL(sp.plan_name, 'No internet') AS plan, COUNT(*) AS subs, ROUND(AVG(s.monthly_charge), 2) AS avg_charge
+  2    FROM subscription s LEFT JOIN service_plan sp ON sp.service_plan_id = s.service_plan_id
+  3   GROUP BY sp.plan_name
+  4  HAVING AVG(s.monthly_charge) > 60;
+
+PLAN               SUBS AVG_CHARGE                                                                                                                                                                      
+------------ ---------- ----------                                                                                                                                                                      
+Fiber optic        3096       91.5                                                                                                                                                                      
+
+1 row selected.
+
+SQL> SPOOL OFF

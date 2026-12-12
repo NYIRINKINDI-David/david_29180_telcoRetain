@@ -1,0 +1,61 @@
+SQL> SELECT TO_CHAR(SYSDATE,'DD-MON-YYYY HH24:MI:SS') AS run_time, SYS_CONTEXT('USERENV','CON_NAME') AS pdb FROM dual;
+
+RUN_TIME             PDB                                                                                                                                                                                
+-------------------- ------------------------------                                                                                                                                                     
+12-DEC-2026 14:05:08 C_29180_DAVID_TELCORETAIN_DB                                                                                                                                                       
+
+1 row selected.
+
+SQL> COL customer_code FORMAT A12
+SQL> COL contract_name FORMAT A15
+SQL> COL method_name FORMAT A18
+SQL> COL plan FORMAT A12
+SQL> COL add_on_name FORMAT A18
+SQL> 
+SQL> PROMPT ===== Q1: 10 longest-tenure active fibre customers with their contract and payment method =====
+===== Q1: 10 longest-tenure active fibre customers with their contract and payment method =====
+SQL> SELECT c.customer_code, ct.contract_name, pm.method_name, sp.plan_name AS plan,
+  2  	    s.tenure_months, s.monthly_charge
+  3    FROM subscription s
+  4    JOIN customer c	      ON c.customer_id = s.customer_id
+  5    JOIN contract_type ct  ON ct.contract_type_id = s.contract_type_id
+  6    JOIN payment_method pm ON pm.payment_method_id = s.payment_method_id
+  7    JOIN service_plan sp   ON sp.service_plan_id = s.service_plan_id
+  8   WHERE s.status = 'ACTIVE' AND sp.plan_name = 'Fiber optic'
+  9   ORDER BY s.tenure_months DESC, s.monthly_charge DESC
+ 10   FETCH FIRST 10 ROWS ONLY;
+
+CUSTOMER_COD CONTRACT_NAME   METHOD_NAME        PLAN         TENURE_MONTHS MONTHLY_CHARGE                                                                                                               
+------------ --------------- ------------------ ------------ ------------- --------------                                                                                                               
+7569-NMZYQ   Two year        Bank transfer      Fiber optic             72         118.75                                                                                                               
+9924-JPRMC   Two year        Electronic check   Fiber optic             72          118.2                                                                                                               
+3810-DVDQQ   Two year        Bank transfer      Fiber optic             72          117.6                                                                                                               
+9739-JLPQJ   Two year        Credit card        Fiber optic             72          117.5                                                                                                               
+6904-JLBGY   Two year        Credit card        Fiber optic             72         117.35                                                                                                               
+6650-BWFRT   Two year        Credit card        Fiber optic             72         117.15                                                                                                               
+9788-HNGUT   Two year        Credit card        Fiber optic             72         116.95                                                                                                               
+1488-PBLJN   Two year        Bank transfer      Fiber optic             72         116.85                                                                                                               
+0017-IUDMW   Two year        Credit card        Fiber optic             72          116.8                                                                                                               
+8628-MFKAX   Two year        Credit card        Fiber optic             72         116.75                                                                                                               
+
+10 rows selected.
+
+SQL> 
+SQL> PROMPT ===== Q2: add-ons of one customer (many-to-many through the junction table) =====
+===== Q2: add-ons of one customer (many-to-many through the junction table) =====
+SQL> SELECT c.customer_code, a.add_on_name
+  2    FROM customer c
+  3    JOIN subscription s	   ON s.customer_id = c.customer_id
+  4    JOIN subscription_add_on sa ON sa.subscription_id = s.subscription_id
+  5    JOIN add_on_service a	   ON a.add_on_id = sa.add_on_id
+  6   WHERE c.customer_code = '5575-GNVDE'
+  7   ORDER BY a.add_on_name;
+
+CUSTOMER_COD ADD_ON_NAME                                                                                                                                                                                
+------------ ------------------                                                                                                                                                                         
+5575-GNVDE   DeviceProtection                                                                                                                                                                           
+5575-GNVDE   OnlineSecurity                                                                                                                                                                             
+
+2 rows selected.
+
+SQL> SPOOL OFF
