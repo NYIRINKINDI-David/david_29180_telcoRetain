@@ -1,0 +1,178 @@
+SQL> 
+SQL> PROMPT ===== Run by David Nyirinkindi (29180, Group C) - TelcoRetain =====
+===== Run by David Nyirinkindi (29180, Group C) - TelcoRetain =====
+SQL> SELECT TO_CHAR(SYSDATE,'DD-MON-YYYY HH24:MI:SS') AS run_time FROM dual;
+
+RUN_TIME
+--------------------
+12-DEC-2026 11:55:25
+
+1 row selected.
+
+SQL> 
+SQL> PROMPT ===== 1. PDB exists, is open, and its state is saved (from CDB$ROOT) =====
+===== 1. PDB exists, is open, and its state is saved (from CDB$ROOT) =====
+SQL> ALTER SESSION SET CONTAINER = CDB$ROOT;
+
+Session altered.
+
+SQL> SHOW CON_NAME
+
+CON_NAME
+------------------------------
+CDB$ROOT
+SQL> SELECT con_id, name, open_mode FROM v$pdbs ORDER BY con_id;
+
+    CON_ID NAME                             OPEN_MODE
+---------- -------------------------------- ------------
+         2 PDB$SEED                         READ ONLY
+         3 XEPDB1                           READ WRITE
+         4 C_29180_DAVID_TELCORETAIN_DB     READ WRITE
+         5 DA_PDB_29180                     MOUNTED
+
+4 rows selected.
+
+SQL> SELECT con_name, state FROM dba_pdb_saved_states;
+
+CON_NAME                         STATE
+-------------------------------- ----------
+XEPDB1                           OPEN
+C_29180_DAVID_TELCORETAIN_DB     OPEN
+
+2 rows selected.
+
+SQL> 
+SQL> PROMPT ===== 4. Archive log mode of the database (CDB-level) =====
+===== 4. Archive log mode of the database (CDB-level) =====
+SQL> SELECT name, log_mode FROM v$database;
+
+NAME                             LOG_MODE
+-------------------------------- ------------
+XE                               ARCHIVELOG
+
+1 row selected.
+
+SQL> ARCHIVE LOG LIST
+Database log mode              Archive Mode
+Automatic archival             Enabled
+Archive destination            C:\app\2BLIX\product\21c\homes\OraDB21Home2\RDBMS
+Oldest online log sequence     67
+Next log sequence to archive   69
+Current log sequence           69
+SQL> 
+SQL> PROMPT ===== Switching into the project PDB =====
+===== Switching into the project PDB =====
+SQL> ALTER SESSION SET CONTAINER = c_29180_david_telcoretain_db;
+
+Session altered.
+
+SQL> SHOW CON_NAME
+
+CON_NAME
+------------------------------
+C_29180_DAVID_TELCORETAIN_DB
+SQL> 
+SQL> PROMPT ===== 2. Admin user: default and temporary tablespaces =====
+===== 2. Admin user: default and temporary tablespaces =====
+SQL> SELECT username, default_tablespace, temporary_tablespace, account_status
+  2    FROM dba_users WHERE username = 'DAVID_ADMIN';
+
+USERNAME       DEFAULT_TABLESPACE TEMPORARY_TABLESPA ACCOUNT_STATUS
+-------------- ------------------ ------------------ --------------
+DAVID_ADMIN    TELCORETAIN_DATA   TELCORETAIN_TEMP   OPEN
+
+1 row selected.
+
+SQL> SELECT grantee AS username, granted_role FROM dba_role_privs WHERE grantee = 'DAVID_ADMIN';
+
+USERNAME       GRANTED_RO
+-------------- ----------
+DAVID_ADMIN    DBA
+
+1 row selected.
+
+SQL> SELECT username, tablespace_name,
+  2  	    CASE max_bytes WHEN -1 THEN 'UNLIMITED' ELSE TO_CHAR(max_bytes) END AS quota
+  3    FROM dba_ts_quotas WHERE username = 'DAVID_ADMIN' ORDER BY tablespace_name;
+
+USERNAME       TABLESPACE_NAME    QUOTA
+-------------- ------------------ ------------
+DAVID_ADMIN    TELCORETAIN_DATA   UNLIMITED
+DAVID_ADMIN    TELCORETAIN_IDX    UNLIMITED
+
+2 rows selected.
+
+SQL> 
+SQL> PROMPT ===== 3. Each tablespace: size, autoextend, next, max size =====
+===== 3. Each tablespace: size, autoextend, next, max size =====
+SQL> SELECT d.tablespace_name, d.file_name,
+  2  	    d.bytes/1024/1024			      AS size_mb,
+  3  	    d.autoextensible,
+  4  	    d.increment_by * t.block_size/1024/1024   AS next_mb,
+  5  	    d.maxbytes/1024/1024		      AS max_mb
+  6    FROM dba_data_files d JOIN dba_tablespaces t ON t.tablespace_name = d.tablespace_name
+  7   WHERE d.tablespace_name LIKE 'TELCORETAIN%'
+  8  UNION ALL
+  9  SELECT f.tablespace_name, f.file_name,
+ 10  	    f.bytes/1024/1024, f.autoextensible,
+ 11  	    f.increment_by * t.block_size/1024/1024,
+ 12  	    f.maxbytes/1024/1024
+ 13    FROM dba_temp_files f JOIN dba_tablespaces t ON t.tablespace_name = f.tablespace_name
+ 14   WHERE f.tablespace_name LIKE 'TELCORETAIN%'
+ 15  ORDER BY 1;
+
+TABLESPACE_NAME    FILE_NAME                                                                           SIZE_MB AUTOEX    NEXT_MB     MAX_MB
+------------------ -------------------------------------------------------------------------------- ---------- ------ ---------- ----------
+TELCORETAIN_DATA   C:\APP\2BLIX\PRODUCT\21C\ORADATA\XE\C_29180_DAVID_TELCORETAIN_DB\TELCORETAIN_DAT        100 YES            10       1024
+                   A01.DBF
+
+TELCORETAIN_IDX    C:\APP\2BLIX\PRODUCT\21C\ORADATA\XE\C_29180_DAVID_TELCORETAIN_DB\TELCORETAIN_IDX         50 YES            10        500
+                   01.DBF
+
+TELCORETAIN_TEMP   C:\APP\2BLIX\PRODUCT\21C\ORADATA\XE\C_29180_DAVID_TELCORETAIN_DB\TELCORETAIN_TEM         50 YES            10        500
+                   P01.DBF
+
+
+3 rows selected.
+
+SQL> 
+SQL> PROMPT ===== 5. EM Express HTTPS port of this PDB =====
+===== 5. EM Express HTTPS port of this PDB =====
+SQL> SELECT DBMS_XDB_CONFIG.GETHTTPSPORT AS pdb_https_port FROM dual;
+
+PDB_HTTPS_PORT
+--------------
+          5580
+
+1 row selected.
+
+SQL> 
+SQL> PROMPT ===== Task 2 proof: connect AS david_admin through the listener =====
+===== Task 2 proof: connect AS david_admin through the listener =====
+SQL> CONNECT david_admin/david@//localhost:1521/c_29180_david_telcoretain_db
+Connected.
+SQL> SHOW USER
+USER is "DAVID_ADMIN"
+SQL> SHOW CON_NAME
+
+CON_NAME
+------------------------------
+C_29180_DAVID_TELCORETAIN_DB
+SQL> SELECT username, default_tablespace, temporary_tablespace FROM user_users;
+
+USERNAME       DEFAULT_TABLESPACE TEMPORARY_TABLESPA
+-------------- ------------------ ------------------
+DAVID_ADMIN    TELCORETAIN_DATA   TELCORETAIN_TEMP
+
+1 row selected.
+
+SQL> SELECT TO_CHAR(SYSDATE,'DD-MON-YYYY HH24:MI:SS') AS run_time FROM dual;
+
+RUN_TIME
+--------------------
+12-DEC-2026 11:55:26
+
+1 row selected.
+
+SQL> 
+SQL> SPOOL OFF
