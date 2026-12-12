@@ -42,6 +42,7 @@ INVOICE, PAYMENT, CHURN_ALERT, AUDIT_LOG
 
 ## References
 To be added (see docs/research/research_log.md).
+
 ---
 
 ## Phase I – Business Process Modeling
@@ -57,6 +58,7 @@ Each billing cycle the system invoices every active subscriber, records payments
 - [Process definition, actors and CRUD table](docs/business_process/business_process_model.md)
 - [One-page explanation](docs/business_process/process_explanation.docx)
 - [Editable diagram source](docs/business_process/telcoretain_bpmn.drawio)
+
 ---
 
 ## Phase II – Data Sourcing, Normalization and Logical Design
@@ -71,6 +73,59 @@ Each billing cycle the system invoices every active subscriber, records payments
 - Entities, normalization steps and field mapping: [docs/design/normalization.md](docs/design/normalization.md)
 - Data dictionary: [docs/design/data_dictionary.md](docs/design/data_dictionary.md)
 - Logical ERD (crow's-foot): [docs/design/erd.png](docs/design/erd.png)
-- Editable ERD source: [docs/design/telcoretain_erd.drawio](docs/design/telcoretain_erd.drawio)
+- Editable ERD source: [docs/design/telcoretain_erd_final.drawio](docs/design/telcoretain_erd_final.drawio)
 
-![Logical ERD](docs/design/erd.png)
+![Final ERD](docs/design/erd.png)
+
+---
+
+## Phase III — Database (PDB) Creation
+
+| Item | Value |
+|---|---|
+| PDB name | `c_29180_david_telcoretain_db` (28 characters, pattern Group_ID_FirstName_Project_DB) |
+| Admin user | `david_admin`, DBA role (lab-only password convention) |
+| Data tablespace | `telcoretain_data`: 100M, autoextend next 10M, max 1G (default tablespace) |
+| Index tablespace | `telcoretain_idx`: 50M, autoextend next 10M, max 500M |
+| Temp tablespace | `telcoretain_temp`: 50M, autoextend next 10M, max 500M (temporary tablespace) |
+| Quotas | Unlimited on `telcoretain_data` and `telcoretain_idx` |
+| Archive log | ARCHIVELOG enabled on the local CDB only (it is a CDB-wide setting) |
+| EM Express | `https://localhost:5580/em` (55 + last two digits of ID 29180) |
+
+**Scripts** (`database/setup/`, run as SYSDBA, in this order):
+`01_create_pdb.sql` → `02_create_user.sql` → `03_tablespaces.sql` → `04_archive_log.sql` → `06_em_express.sql` → `05_verify.sql`
+
+**Why archive logging is not per-PDB:** all PDBs share the CDB's online redo logs, and archiving copies those shared logs. So the mode can only be changed for the whole CDB, by SYSDBA in `CDB$ROOT`, with the CDB in MOUNT state. Trying it inside the PDB raises ORA-65040.
+
+**Notes:** OMF (`db_create_file_dest`) is not set on this installation, so the PDB was created with `FILE_NAME_CONVERT`, and every datafile and tempfile uses a full path.
+
+**Evidence:** `screenshots/phase3/` (PNG screenshots and `phase3_verify_output.txt`).
+
+---
+
+## Phase IV — Tables, Data Loading and Validation
+
+**Design:** 11 tables in 3NF: lookups `CONTRACT_TYPE`, `PAYMENT_METHOD`, `SERVICE_PLAN`, `ADD_ON_SERVICE`; core `CUSTOMER`, `SUBSCRIPTION`, junction `SUBSCRIPTION_ADD_ON`; generated `INVOICE`, `PAYMENT`, `CHURN_ALERT`, `AUDIT_LOG`. Surrogate identity primary keys; every constraint named (`pk_`, `fk_`, `uq_`, `ck_`, `nn_`), enabled and validated.
+ERD: `docs/design/erd.png` (source `telcoretain_erd_final.drawio`) · Data dictionary, FK decision table and index justifications: [`docs/design/data_dictionary.md`](docs/design/data_dictionary.md)
+
+**Delete rules:** CASCADE (`subscription_add_on`, `churn_alert`), SET NULL (`subscription.service_plan_id`), NO ACTION (customer, contract type, payment method, invoice, payment). Keys are surrogate identities, so ON UPDATE CASCADE (not supported in Oracle) is never needed.
+
+**Design change from Phase II:** `AUDIT_LOG.result` (ALLOWED/DENIED) added and `record_id` made optional, ready for Phase VI.
+
+| Step | Script | Result |
+|---|---|---|
+| Tables | `database/ddl/01_create_tables.sql` | 11 tables in `telcoretain_data` |
+| Constraints | `database/ddl/02_constraints.sql` | PK, UQ, FK (with delete rules), CK; NOT NULL and DEFAULT in 01 |
+| Indexes | `database/ddl/03_indexes.sql` | All FK columns, 2 composite, 1 function-based; in `telcoretain_idx` |
+| Views | `database/ddl/04_views.sql` | `vw_subscription_details` (READ ONLY), `vw_revenue_by_contract` (GROUP BY), `vw_active_subscriptions` (CHECK OPTION) |
+| Staging load | `database/dml/05_staging_load.sql` + `.ctl` | SQL*Loader, all-text staging table, 7,043 rows |
+| Cleaning | `database/dml/06_clean.sql` | 9 logged steps (trim, blanks → 0, Y/N codes, NULL for "No phone/internet service", payment names merged, duplicates checked) |
+| Load | `database/dml/07_load_tables.sql` | Parents first, one transaction: 7,043 customers, 7,043 subscriptions, 14,353 add-on links |
+| Tests | `database/tests/08–10` | Constraint violations, CASCADE / SET NULL / NO ACTION demos, row counts and orphan checks |
+| Queries | `queries/11–14` | Joins, GROUP BY, subqueries, views, execution plan before/after index |
+
+**Fix applied:** the first run of 02/03 failed because a comment followed ";" on the same line, so SQL*Plus joined the statements and 9 foreign keys and 8 indexes were not created. `database/ddl/02b_fix_fk_and_indexes.sql` added them; 02 and 03 are now corrected.
+
+**How to run:** connect `sqlplus david_admin/<password>@//localhost:1521/c_29180_david_telcoretain_db` from the repository root and run the scripts in number order; run SQL*Loader after `05_staging_load.sql` (command in that script).
+
+**Evidence:** `screenshots/phase4/` (screenshots, spooled test outputs and the SQL*Loader log).
