@@ -1,0 +1,44 @@
+
+RUN_TIME                                                                                                                                                                                                                                                  
+-----------------------------                                                                                                                                                                                                                             
+PDB                                                                                                                                                                                                                                                       
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+RUN_BY                                                                                                                                                                                                                                                    
+--------------------------------------------------------------------------------------------------------------------------------                                                                                                                          
+12-DEC-2026 15:22:55                                                                                                                                                                                                                                      
+C_29180_DAVID_TELCORETAIN_DB                                                                                                                                                                                                                              
+DAVID_ADMIN                                                                                                                                                                                                                                               
+                                                                                                                                                                                                                                                          
+
+1 row selected.
+
+
+OBJECT_NAME                  OBJECT_TYPE    STATUS  COMPILED                                                                                                                                                                                              
+---------------------------- -------------- ------- ---------------------                                                                                                                                                                                 
+CALC_CHURN_RISK              FUNCTION       VALID   12-DEC 15:22                                                                                                                                                                                          
+GET_BALANCE                  FUNCTION       VALID   12-DEC 15:22                                                                                                                                                                                          
+GET_CUSTOMER_ID              FUNCTION       VALID   12-DEC 15:22                                                                                                                                                                                          
+IS_VALID_CUSTOMER            FUNCTION       VALID   12-DEC 15:22                                                                                                                                                                                          
+PKG_BILLING                  PACKAGE        VALID   12-DEC 15:22                                                                                                                                                                                          
+PKG_CHURN                    PACKAGE        VALID   12-DEC 15:22                                                                                                                                                                                          
+PKG_CONSTANTS                PACKAGE        VALID   12-DEC 15:22                                                                                                                                                                                          
+PKG_BILLING                  PACKAGE BODY   VALID   12-DEC 15:22                                                                                                                                                                                          
+PKG_CHURN                    PACKAGE BODY   VALID   12-DEC 15:22                                                                                                                                                                                          
+APPLY_LOYALTY_DISCOUNT       PROCEDURE      VALID   12-DEC 15:22                                                                                                                                                                                          
+CANCEL_SUBSCRIPTION          PROCEDURE      VALID   12-DEC 15:22                                                                                                                                                                                          
+GENERATE_INVOICE             PROCEDURE      VALID   12-DEC 15:22                                                                                                                                                                                          
+RECORD_PAYMENT               PROCEDURE      VALID   12-DEC 15:22                                                                                                                                                                                          
+
+13 rows selected.
+
+Number of compile errors (expected 0):
+
+COMPILE_ERRORS                                                                                                                                                                                                                                            
+--------------                                                                                                                                                                                                                                            
+             0                                                                                                                                                                                                                                            
+
+1 row selected.
+
+
+no rows selected
+

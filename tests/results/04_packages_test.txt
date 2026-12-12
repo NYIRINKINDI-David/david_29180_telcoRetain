@@ -1,0 +1,48 @@
+
+RUN_TIME                                                                                                                                                                                                                                                  
+-----------------------------                                                                                                                                                                                                                             
+PDB                                                                                                                                                                                                                                                       
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+RUN_BY                                                                                                                                                                                                                                                    
+--------------------------------------------------------------------------------------------------------------------------------                                                                                                                          
+12-DEC-2026 15:30:42                                                                                                                                                                                                                                      
+C_29180_DAVID_TELCORETAIN_DB                                                                                                                                                                                                                              
+DAVID_ADMIN                                                                                                                                                                                                                                               
+                                                                                                                                                                                                                                                          
+
+1 row selected.
+
+--- pkg_billing.run_monthly_billing (explicit cursor) ---                                                                                                                                                                                                 
+15:30:42 [pkg_billing] NOV-2026: created 0, skipped 5174, failed 0                                                                                                                                                                                        
+K1.1  edge: re-run Nov -> nothing created                  | expected: 0                    | actual: 0                    | PASS                                                                                                                         
+K1.2  edge: re-run Nov -> every active sub skipped         | expected: 5174                 | actual: 5174                 | PASS                                                                                                                         
+15:30:42 [pkg_billing] Billing run stopped and rolled back: ORA-20011: Billing period start date is required                                                                                                                                              
+K1.3  invalid: NULL period                                 | expected: ORA-20011            | actual: ORA-20011            | PASS                                                                                                                         
+--- pkg_churn.flag_high_risk (BULK COLLECT + FORALL) ---                                                                                                                                                                                                  
+15:30:43 [pkg_churn] 0 alert(s) created at threshold 70                                                                                                                                                                                                   
+K2.1  edge: re-run -> no duplicate OPEN alerts             | expected: 0                    | actual: 0                    | PASS                                                                                                                         
+15:30:43 [pkg_churn] flag_high_risk failed and was rolled back: ORA-20012: Threshold must be between 0 and 100                                                                                                                                            
+K2.2  invalid: threshold 150                               | expected: ORA-20012            | actual: ORA-20012            | PASS                                                                                                                         
+--- pkg_churn.risk_band ---                                                                                                                                                                                                                               
+K3.1  normal: 85                                           | expected: HIGH                 | actual: HIGH                 | PASS                                                                                                                         
+K3.2  edge: exactly 70                                     | expected: HIGH                 | actual: HIGH                 | PASS                                                                                                                         
+K3.3  edge: 69                                             | expected: MEDIUM               | actual: MEDIUM               | PASS                                                                                                                         
+K3.4  edge: 39                                             | expected: LOW                  | actual: LOW                  | PASS                                                                                                                         
+K3.5  invalid: NULL                                        | expected: UNKNOWN              | actual: UNKNOWN              | PASS                                                                                                                         
+--- pkg_billing.get_customer_summary ---                                                                                                                                                                                                                  
+K4.1  normal: summary starts with code + status            | expected: 7590-VHVEG | ACTIVE  | actual: 7590-VHVEG | ACTIVE  | PASS                                                                                                                         
+7590-VHVEG | ACTIVE | Month-to-month | balance 44.77 | risk 90                                                                                                                                                                                            
+K4.2  invalid: unknown customer                            | expected: ORA-20001            | actual: ORA-20001            | PASS                                                                                                                         
+
+PL/SQL procedure successfully completed.
+
+===== K5 - PRIVATE subprogram: calling pkg_billing.log_line from outside must FAIL (expect PLS-00302) =====
+  pkg_billing.log_line('hello');
+              *
+ERROR at line 2:
+ORA-06550: line 2, column 15: 
+PLS-00302: component 'LOG_LINE' must be declared 
+ORA-06550: line 2, column 3: 
+PL/SQL: Statement ignored 
+
+
